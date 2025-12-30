@@ -1,16 +1,22 @@
 package com.example.selffit.ui;
 
+import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.selffit.MainActivity;
 import com.example.selffit.R;
 
 public class DashboardActivity extends AppCompatActivity {
     TextView welcome;
+    LinearLayout workout;
+    LinearLayout bmiChecker;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -30,6 +36,22 @@ public class DashboardActivity extends AppCompatActivity {
         imageView5.setColorFilter(Color.GREEN); // simple red colo
         ImageView imageView6 = findViewById(R.id.btnNutrient);
         imageView6.setColorFilter(Color.GREEN); // simple red colo
+        workout=findViewById(R.id.btnWorkout);
+        workout.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(DashboardActivity.this, WorkoutActivity.class);
+                startActivity(intent);
+            }
+        });
+        bmiChecker=findViewById(R.id.btnBMI);
+        bmiChecker.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(DashboardActivity.this, WorkoutActivity.class);
+                startActivity(intent);
+            }
+        });
 
     }
 }

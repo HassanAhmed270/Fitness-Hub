@@ -15,6 +15,7 @@
         <!-- LOGIN ACTIVITY (ADD THIS) -->
         <activity android:name=".ui.LoginActivity" />
         <activity android:name=".ui.DashboardActivity" />
+        <activity android:name=".ui.WorkoutActivity" />
 
         <!-- SPLASH / LOADING ACTIVITY -->
         <activity

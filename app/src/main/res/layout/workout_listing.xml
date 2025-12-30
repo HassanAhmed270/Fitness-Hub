@@ -23,11 +23,12 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-            <!-- TOP IMAGE WITH TEXT OVERLAY -->
+            <!-- Full Body Workout -->
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="190dp"
                 android:layout_marginBottom="20dp"
+                android:id="@+id/fullBody"
                 tools:ignore="UselessParent">
 
                 <ImageView
@@ -42,7 +43,6 @@
                     android:background="#80000000" />
 
                 <LinearLayout
-                    android:id="@+id/fullBody"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:gravity="bottom"
@@ -66,11 +66,13 @@
                         android:textSize="14sp" />
                 </LinearLayout>
             </FrameLayout>
-            <!-- TOP IMAGE WITH TEXT OVERLAY -->
+
+            <!-- Biceps Workout -->
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="190dp"
                 android:layout_marginBottom="20dp"
+                android:id="@+id/biceps"
                 tools:ignore="UselessParent">
 
                 <ImageView
@@ -98,14 +100,15 @@
                         android:textColor="#DEE9E2"
                         android:textSize="20sp"
                         android:textStyle="bold" />
-
                 </LinearLayout>
             </FrameLayout>
-            <!-- TOP IMAGE WITH TEXT OVERLAY -->
+
+            <!-- Chest and Shoulder Workout -->
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="190dp"
                 android:layout_marginBottom="20dp"
+                android:id="@+id/chestShoulder"
                 tools:ignore="UselessParent">
 
                 <ImageView
@@ -133,14 +136,15 @@
                         android:textColor="#DEE9E2"
                         android:textSize="20sp"
                         android:textStyle="bold" />
-
                 </LinearLayout>
             </FrameLayout>
-            <!-- TOP IMAGE WITH TEXT OVERLAY -->
+
+            <!-- Leg Workout -->
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="190dp"
                 android:layout_marginBottom="20dp"
+                android:id="@+id/legs"
                 tools:ignore="UselessParent">
 
                 <ImageView
@@ -168,14 +172,15 @@
                         android:textColor="#DEE9E2"
                         android:textSize="20sp"
                         android:textStyle="bold" />
-
                 </LinearLayout>
             </FrameLayout>
-            <!-- TOP IMAGE WITH TEXT OVERLAY -->
+
+            <!-- Custom Plan -->
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="190dp"
                 android:layout_marginBottom="20dp"
+                android:id="@+id/customPlan"
                 tools:ignore="UselessParent">
 
                 <ImageView
@@ -203,7 +208,6 @@
                         android:textColor="#DEE9E2"
                         android:textSize="20sp"
                         android:textStyle="bold" />
-
                 </LinearLayout>
             </FrameLayout>
 
@@ -268,5 +272,4 @@
             android:src="@drawable/user" />
     </LinearLayout>
 
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

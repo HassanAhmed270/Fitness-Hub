@@ -1,3 +1,10 @@
 <resources>
     <string name="app_name">SelfFit</string>
+    <string-array name="fitness_goals">
+        <item>Muscle Gain</item>
+        <item>Weight Loss</item>
+        <item>Stay Fit</item>
+        <item>Maintain Fitness</item>
+    </string-array>
 </resources>
+

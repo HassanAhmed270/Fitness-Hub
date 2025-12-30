@@ -17,6 +17,7 @@ public class DashboardActivity extends AppCompatActivity {
     TextView welcome;
     LinearLayout workout;
     LinearLayout bmiChecker;
+    LinearLayout diet;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -48,7 +49,15 @@ public class DashboardActivity extends AppCompatActivity {
         bmiChecker.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent intent = new Intent(DashboardActivity.this, WorkoutActivity.class);
+                Intent intent = new Intent(DashboardActivity.this, BMIActivity.class);
+                startActivity(intent);
+            }
+        });
+        diet=findViewById(R.id.btnDiet);
+        diet.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(DashboardActivity.this, DietActivity.class);
                 startActivity(intent);
             }
         });

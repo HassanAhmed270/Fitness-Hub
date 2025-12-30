@@ -15,7 +15,6 @@ import com.example.selffit.R;
 
 public class BMIActivity extends AppCompatActivity {
 
-    private LinearLayout btnCheck;
     private EditText etWeight, etHeight;
     private TextView today;
 
@@ -25,7 +24,7 @@ public class BMIActivity extends AppCompatActivity {
         setContentView(R.layout.bmi_check);
 
         // Bind views
-        btnCheck = findViewById(R.id.btnChecker);
+        LinearLayout btnCheck = findViewById(R.id.btnChecker);
         etWeight = findViewById(R.id.etWeight);
         etHeight = findViewById(R.id.etHeight);
         today = findViewById(R.id.todayBMI);
@@ -39,7 +38,7 @@ public class BMIActivity extends AppCompatActivity {
         btnProgress.setColorFilter(Color.GREEN);
         btnProfile.setColorFilter(Color.GREEN);
         btnNutrient.setColorFilter(Color.GREEN);
-        imgIcon.setColorFilter(Color.BLUE);
+        imgIcon.setColorFilter(Color.YELLOW);
 
         // Button click → BMI calculation
         btnCheck.setOnClickListener(new View.OnClickListener() {

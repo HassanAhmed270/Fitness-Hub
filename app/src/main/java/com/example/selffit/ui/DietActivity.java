@@ -1,26 +1,51 @@
 package com.example.selffit.ui;
 
+import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
-import android.widget.ImageView;
-import android.widget.TextView;
+import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.ImageButton;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.selffit.R;
 
 public class DietActivity extends AppCompatActivity {
-    TextView welcome;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.diet_categories); // connects login.xml
-        ImageView imageView4 = findViewById(R.id.btnProgress);
-        imageView4.setColorFilter(Color.GREEN); // simple red colo
-        ImageView imageView5 = findViewById(R.id.btnProfile);
-        imageView5.setColorFilter(Color.GREEN); // simple red colo
-        ImageView imageView6 = findViewById(R.id.btnNutrient);
-        imageView6.setColorFilter(Color.GREEN); // simple red colo
+        setContentView(R.layout.diet_categories);
+
+        // Bottom bar icons
+        ImageButton btnProgress = findViewById(R.id.btnProgress);
+        ImageButton btnProfile = findViewById(R.id.btnProfile);
+        ImageButton btnNutrient = findViewById(R.id.btnNutrient);
+
+        btnProgress.setColorFilter(Color.GREEN);
+        btnProfile.setColorFilter(Color.GREEN);
+        btnNutrient.setColorFilter(Color.GREEN);
+
+        // Diet Cards
+        FrameLayout cardHighProtein = findViewById(R.id.cardHighProtein);
+        FrameLayout cardBalanced = findViewById(R.id.cardBalanced);
+        FrameLayout cardMixed = findViewById(R.id.cardMixed);
+
+        cardHighProtein.setOnClickListener(v ->
+                openDietList("HIGH_PROTEIN"));
+
+        cardBalanced.setOnClickListener(v ->
+                openDietList("BALANCED"));
+
+        cardMixed.setOnClickListener(v ->
+                openDietList("MIXED"));
+    }
+
+    private void openDietList(String category) {
+        Intent intent = new Intent(this, GenericListActivity.class);
+        intent.putExtra("TYPE", "DIET");
+        intent.putExtra("CATEGORY", category);
+        startActivity(intent);
     }
 }
-

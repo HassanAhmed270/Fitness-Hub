@@ -1,6 +1,6 @@
 package com.example.selffit.data;
 
-public class Exercise {
+public class Exercise implements DisplayItem {
 
     private String name;
     private int sets;
@@ -18,7 +18,16 @@ public class Exercise {
         return sets;
     }
 
-    // Static array of exercises (constant data for now)
+    @Override
+    public String getTitle() {
+        return name;
+    }
+
+    @Override
+    public String getSubtitle() {
+        return "Sets: " + sets;
+    }
+
     public static Exercise[] exerciseList = {
             new Exercise("Push ups", 4),
             new Exercise("Squats", 4),

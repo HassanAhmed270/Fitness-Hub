@@ -6,7 +6,6 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
-import android.widget.ImageView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -103,8 +102,8 @@ public class WorkoutActivity extends AppCompatActivity {
 
     // Helper function to start ExercisesActivity with intent.putExtra
     private void openExercises(String workoutName) {
-        Intent intent = new Intent(WorkoutActivity.this, ExercisesActivity.class);
-        intent.putExtra("WORKOUT_NAME", workoutName);
-        startActivity(intent);
+        Intent i = new Intent(this, GenericListActivity.class);
+        i.putExtra("TYPE", "EXERCISE");
+        startActivity(i);
     }
 }

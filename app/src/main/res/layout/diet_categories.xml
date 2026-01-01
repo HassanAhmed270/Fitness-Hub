@@ -26,6 +26,7 @@
 
             <!-- HIGH PROTEIN DIET -->
             <FrameLayout
+                android:id="@+id/cardHighProtein"
                 android:layout_width="match_parent"
                 android:layout_height="190dp"
                 android:layout_marginBottom="20dp">
@@ -55,12 +56,12 @@
                         android:textColor="#DEE9E2"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"/>
-
                 </LinearLayout>
             </FrameLayout>
 
             <!-- BALANCED DIET -->
             <FrameLayout
+                android:id="@+id/cardBalanced"
                 android:layout_width="match_parent"
                 android:layout_height="190dp"
                 android:layout_marginBottom="20dp">
@@ -95,6 +96,7 @@
 
             <!-- MIXED DIET -->
             <FrameLayout
+                android:id="@+id/cardMixed"
                 android:layout_width="match_parent"
                 android:layout_height="190dp"
                 android:layout_marginBottom="20dp">
@@ -136,11 +138,11 @@
         android:layout_width="0dp"
         android:layout_height="80dp"
         android:background="#151515"
-        android:gravity="center|center_vertical"
+        android:gravity="center"
         android:orientation="horizontal"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
 
         <ImageButton
             android:id="@+id/btnHome"

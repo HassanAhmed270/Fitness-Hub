@@ -19,7 +19,7 @@
         <activity android:name=".ui.BMIActivity" />
         <activity android:name=".ui.DietActivity" />
         <activity android:name=".ui.RegisterActivity" />
-        <activity android:name=".ui.ExercisesActivity" />
+        <activity android:name=".ui.GenericListActivity" />
         <activity android:name=".ui.ExerciseDetailActivity"/>
 
         <!-- SPLASH / LOADING ACTIVITY -->

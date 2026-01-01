@@ -30,16 +30,18 @@
         app:layout_constraintVertical_bias="0.076"
         app:srcCompat="@drawable/logo" />
 
+    <!-- Register Button -->
     <LinearLayout
         android:id="@+id/linearLayout"
         android:layout_width="372dp"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="156dp"
+        android:layout_marginBottom="92dp"
         android:background="#222225"
         android:orientation="vertical"
         android:padding="16dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.41"
         app:layout_constraintStart_toStartOf="parent">
 
         <!-- Register Title -->
@@ -54,6 +56,25 @@
             android:textSize="28sp"
             android:textStyle="bold" />
 
+        <!-- Name -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Your Name"
+            android:textColor="#DDE6EB"
+            android:textSize="18sp" />
+
+        <EditText
+            android:id="@+id/nameEditText"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginBottom="12dp"
+            android:background="#222229"
+            android:gravity="center_vertical"
+            android:hint="Enter Full Name"
+            android:paddingStart="12dp"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#CCCCCC" />
         <!-- Email -->
         <TextView
             android:layout_width="match_parent"
@@ -156,16 +177,16 @@
 
     </LinearLayout>
 
-    <!-- Register Button -->
     <LinearLayout
         android:id="@+id/btnRegister"
         android:layout_width="211dp"
         android:layout_height="50dp"
+        android:layout_marginTop="24dp"
         android:background="@drawable/login_button_background"
         android:gravity="center"
-        app:layout_constraintTop_toBottomOf="@+id/linearLayout"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
+        app:layout_constraintTop_toBottomOf="@+id/linearLayout">
 
         <TextView
             android:layout_width="wrap_content"

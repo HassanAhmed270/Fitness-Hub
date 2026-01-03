@@ -87,8 +87,8 @@ public class DashboardActivity extends AppCompatActivity {
         fitQuiz.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-//                Intent intent = new Intent(DashboardActivity.this,  fitQuizActivity.class);
-//                startActivity(intent);
+                Intent intent = new Intent(DashboardActivity.this,  FitQuizActivity.class);
+                startActivity(intent);
             }
         });
 

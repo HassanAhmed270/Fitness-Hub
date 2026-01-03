@@ -23,6 +23,7 @@
         <activity android:name=".ui.ExerciseDetailActivity"/>
         <activity android:name=".ui.ProgressActivity"/>
         <activity android:name=".ui.MotivationActivity"/>
+        <activity android:name=".ui.FitQuizActivity"/>
 
         <!-- SPLASH / LOADING ACTIVITY -->
         <activity

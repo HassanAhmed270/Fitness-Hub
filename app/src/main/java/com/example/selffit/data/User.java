@@ -1,4 +1,5 @@
 package com.example.selffit.data;
+
 public class User {
 
     private int userId;
@@ -6,24 +7,32 @@ public class User {
     private String email;
     private String password;
     private float weight;
-    private float height;
+    private float height; // optional, keep for future
     private int age;
     private String goal;
 
-    // Constructor
-    public User( String name, String email, String password, int age, float weight,String goal) {
+    // Registration constructor (without userId)
+    public User(String name, String email, String password, int age, float weight, String goal) {
         this.name = name;
         this.email = email;
         this.password = password;
         this.weight = weight;
-        this.age=age;
-        this.goal=goal;
+        this.age = age;
+        this.goal = goal;
     }
 
-    public User(int anInt, String string, String string1, Object o, int anInt1, double aDouble, String string2) {
+    // DB constructor (with userId)
+    public User(int userId, String name, String email, String password, int age, double weight, String goal) {
+        this.userId = userId;
+        this.name = name;
+        this.email = email;
+        this.password = password;
+        this.age = age;
+        this.weight = (float) weight; // cast double to float
+        this.goal = goal;
     }
 
-    // Getters and Setters
+    // ---------------- Getters & Setters ----------------
     public int getUserId() {
         return userId;
     }
@@ -31,6 +40,7 @@ public class User {
     public void setUserId(int userId) {
         this.userId = userId;
     }
+
     public int getAge() {
         return age;
     }
@@ -38,11 +48,12 @@ public class User {
     public void setAge(int age) {
         this.age = age;
     }
+
     public String getGoal() {
         return goal;
     }
 
-    public void setGoal(String  goal) {
+    public void setGoal(String goal) {
         this.goal = goal;
     }
 
@@ -77,5 +88,4 @@ public class User {
     public void setWeight(float weight) {
         this.weight = weight;
     }
-
 }

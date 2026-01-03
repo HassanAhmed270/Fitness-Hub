@@ -24,7 +24,6 @@ public class RegisterActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.register);
-        //this.deleteDatabase("selffit_db");
 
         // Bind views
         name =findViewById(R.id.nameEditText);
@@ -57,13 +56,13 @@ public class RegisterActivity extends AppCompatActivity {
         register.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                // Get values from XML
                 String nameValue = name.getText().toString().trim();
                 String emailValue = email.getText().toString().trim();
                 String passwordValue = password.getText().toString().trim();
                 String ageValue = age.getText().toString().trim();
                 String weightValue = weight.getText().toString().trim();
-                String goalValue = goalSpinner.getSelectedItem().toString(); // Create a new User object with all required fields
+                String goalValue = goalSpinner.getSelectedItem().toString();
+
                 User user = new User(
                         nameValue,
                         emailValue,
@@ -73,11 +72,18 @@ public class RegisterActivity extends AppCompatActivity {
                         goalValue
                 );
 
-                dbh.addUser(RegisterActivity.this,user);
-                // Intent
-                Intent intent = new Intent(RegisterActivity.this, LoginActivity.class);
-                startActivity(intent);
+                DbHandler dbh = new DbHandler(RegisterActivity.this);
+
+                boolean isInserted = dbh.addUser(RegisterActivity.this, user);
+
+                if (isInserted) {
+                    // Go to login only if registration succeeded
+                    Intent intent = new Intent(RegisterActivity.this, LoginActivity.class);
+                    startActivity(intent);
+                    finish();
+                }
             }
         });
+
     }
 }

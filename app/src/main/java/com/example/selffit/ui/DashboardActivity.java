@@ -7,6 +7,7 @@ import android.view.View;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -15,16 +16,21 @@ import com.example.selffit.R;
 
 public class DashboardActivity extends AppCompatActivity {
     TextView welcome;
-    LinearLayout workout;
-    LinearLayout bmiChecker;
-    LinearLayout diet;
+    LinearLayout workout, bmiChecker,diet,progress;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.dashboard); // connects login.xml
         welcome=findViewById(R.id.welcome);
         String username = getIntent().getStringExtra("USERNAME_KEY");
-        welcome.setText("Welcome back "+username);
+        if(username == null) username = "User";
+
+        welcome = findViewById(R.id.welcome);
+        if(welcome != null) {
+            welcome.setText("Welcome back " + username);
+        } else {
+            Toast.makeText(this, "Error: welcome TextView is null", Toast.LENGTH_LONG).show();
+        }
         ImageView imageView = findViewById(R.id.calculate);
         imageView.setColorFilter(Color.RED); // simple red color
         ImageView imageView2 = findViewById(R.id.diet);
@@ -58,6 +64,14 @@ public class DashboardActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 Intent intent = new Intent(DashboardActivity.this, DietActivity.class);
+                startActivity(intent);
+            }
+        });
+        progress=findViewById(R.id.btnReport);
+        progress.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(DashboardActivity.this, ProgressActivity.class);
                 startActivity(intent);
             }
         });

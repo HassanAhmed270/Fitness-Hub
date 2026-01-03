@@ -34,11 +34,9 @@ public class LoginActivity extends AppCompatActivity {
                 String emailValue = email.getText().toString().trim();
                 String passwordValue = password.getText().toString().trim();
 
-                User user = dbh.loginUser(emailValue, passwordValue);
-
+                User user = dbh.loginUser(LoginActivity.this,emailValue, passwordValue);
                 if (user != null) {
                     String username = user.getName();
-
                     Intent intent = new Intent(LoginActivity.this, DashboardActivity.class);
                     intent.putExtra("USERNAME_KEY", username);
                     startActivity(intent);
@@ -46,6 +44,7 @@ public class LoginActivity extends AppCompatActivity {
                 } else {
                     Toast.makeText(LoginActivity.this, "Invalid email or password", Toast.LENGTH_SHORT).show();
                 }
+
             }
         });
 

@@ -16,7 +16,7 @@ import com.example.selffit.R;
 
 public class DashboardActivity extends AppCompatActivity {
     TextView welcome;
-    LinearLayout workout, bmiChecker,diet,progress;
+    LinearLayout workout, bmiChecker,diet,progress,motivation, fitQuiz;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -73,6 +73,22 @@ public class DashboardActivity extends AppCompatActivity {
             public void onClick(View v) {
                 Intent intent = new Intent(DashboardActivity.this, ProgressActivity.class);
                 startActivity(intent);
+            }
+        });
+        motivation=findViewById(R.id.btnMotivation);
+        motivation.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(DashboardActivity.this, MotivationActivity.class);
+                startActivity(intent);
+            }
+        });
+        fitQuiz=findViewById(R.id.btnFitQuiz);
+        fitQuiz.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+//                Intent intent = new Intent(DashboardActivity.this,  fitQuizActivity.class);
+//                startActivity(intent);
             }
         });
 

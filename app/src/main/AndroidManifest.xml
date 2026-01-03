@@ -22,6 +22,7 @@
         <activity android:name=".ui.GenericListActivity" />
         <activity android:name=".ui.ExerciseDetailActivity"/>
         <activity android:name=".ui.ProgressActivity"/>
+        <activity android:name=".ui.MotivationActivity"/>
 
         <!-- SPLASH / LOADING ACTIVITY -->
         <activity

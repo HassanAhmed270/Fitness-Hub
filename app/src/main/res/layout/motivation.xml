@@ -144,7 +144,7 @@
             android:layout_height="50dp"
             android:gravity="center_vertical"
             android:text="★ Daily Tip"
-            android:textColor="#FF00FF"
+            android:textColor="#CA2323"
             android:textSize="22sp"
             android:textStyle="bold" />
 
@@ -154,7 +154,7 @@
             android:layout_height="wrap_content"
             android:gravity="center_horizontal|center_vertical"
             android:text="“Drink water before, during, and after workouts to stay energized and recover faster. Try to drink 8 glasses daily.”"
-            android:textColor="#FFFFFF"
+            android:textColor="#E1B7B7"
             android:textSize="18sp"
             android:textStyle="bold" />
 
@@ -169,7 +169,7 @@
         app:layout_constraintHorizontal_bias="0.496"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/motivation" />
+        app:srcCompat="@drawable/motivationlog" />
 
     <TextView
         android:id="@+id/tvMotivation1"
@@ -177,7 +177,7 @@
         android:layout_height="wrap_content"
         android:gravity="center_horizontal"
         android:text="&quot;Push Yourself&quot;"
-        android:textColor="#13C013"
+        android:textColor="#CA1E1E"
         android:textColorLink="#00FD0D"
         android:textSize="27sp"
         android:textStyle="bold"
@@ -193,7 +193,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Because no one else will do it for you"
-        android:textColor="#FFFFFF"
+        android:textColor="#DD9D9D"
         android:textSize="20sp"
         android:textStyle="bold"
         app:layout_constraintBottom_toTopOf="@+id/llMotivationLines"
@@ -207,7 +207,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Your Only Limit Is You"
-        android:textColor="#FF00FF"
+        android:textColor="#D8C9D8"
         android:textSize="20sp"
         app:layout_constraintBottom_toTopOf="@+id/bottomBar"
         app:layout_constraintEnd_toEndOf="parent"

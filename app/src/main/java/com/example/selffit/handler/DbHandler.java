@@ -10,8 +10,10 @@ import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 
+import com.example.selffit.data.Exercise;
 import com.example.selffit.data.User;
 import com.example.selffit.data.UserProgress;
+import com.example.selffit.data.WorkoutPlan;
 
 public class DbHandler extends SQLiteOpenHelper {
 
@@ -50,6 +52,41 @@ public class DbHandler extends SQLiteOpenHelper {
                 "BmiIndex TEXT" +
                 ")";
         db.execSQL(createProgressTable);
+
+        String createWorkoutPlanTable = "CREATE TABLE IF NOT EXISTS workout_plans (" +
+                "PlanId INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "PlanName TEXT, " +
+                "Exercises TEXT" +   // comma-separated exercise names
+                ")";
+        db.execSQL(createWorkoutPlanTable);
+
+
+        // User progress table
+        String createExerciseTable = "CREATE TABLE IF NOT EXISTS exercises (" +
+                "exerciseId INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "exerciseName TEXT," +
+                "reps INTEGER , " +
+                "caloriesBurned REAL" +
+                ")";
+        db.execSQL(createExerciseTable);
+
+        // Diet plans table (similar to workout_plans)
+        String createDietPlanTable = "CREATE TABLE IF NOT EXISTS diet_plans (" +
+                "PlanId INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "PlanName TEXT, " +
+                "Diets TEXT" +   // comma-separated diet names
+                ")";
+        db.execSQL(createDietPlanTable);
+
+        // Diet table (similar to exercises)
+        String createDietTable = "CREATE TABLE IF NOT EXISTS diets (" +
+                "dietId INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "dietName TEXT, " +
+                "dietQuantity TEXT, " +
+                "calories REAL" +
+                ")";
+        db.execSQL(createDietTable);
+
     }
 
     @Override
@@ -86,6 +123,7 @@ public class DbHandler extends SQLiteOpenHelper {
             return false;
         }
     }
+
 
     public User loginUser(Context context, String email, String password) {
         SQLiteDatabase sqdb = this.getReadableDatabase();
@@ -160,4 +198,87 @@ public class DbHandler extends SQLiteOpenHelper {
                 null, null, "Day ASC"
         );
     }
+
+
+    //---------------EXERCISE CASE----------------
+    public boolean insertExercise(Context context, Exercise exer) {
+        SQLiteDatabase sqdb = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+
+        values.put("exerciseName", exer.getName());
+        values.put("reps", exer.getRepsPerSet());
+        values.put("caloriesBurned", exer.getCalories()); //
+
+        try {
+            long rowId = sqdb.insertOrThrow("exercises", null, values);
+            Toast.makeText(context, "Registered successfully!", Toast.LENGTH_SHORT).show();
+            Log.d("DbHandler", "Inserted user row id: " + rowId);
+            return true;
+        } catch (Exception e) {
+            Toast.makeText(context, "Registration failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+            Log.d("DbHandler", "User insert failed: " + e.getMessage());
+            return false;
+        }
+    }
+    public boolean insertWorkoutPlan(Context context, WorkoutPlan plan) {
+        SQLiteDatabase sqdb = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+
+        // Put plan name and exercises string
+        values.put("PlanName", plan.getPlanName());
+        values.put("Exercises", plan.getExercises()); // comma-separated exercises string
+
+        try {
+            long rowId = sqdb.insertOrThrow("workout_plans", null, values);
+            Toast.makeText(context, "Plan inserted successfully!", Toast.LENGTH_SHORT).show();
+            Log.d("DbHandler", "Inserted plan row id: " + rowId);
+            return true;
+        } catch (Exception e) {
+            Toast.makeText(context, "Insertion failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+            Log.d("DbHandler", "Plan insert failed: " + e.getMessage());
+            return false;
+        }
+    }
+    public boolean insertDiet(Context context, String dietName, String dietQuantity, double calories) {
+        SQLiteDatabase sqdb = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+
+        values.put("dietName", dietName);
+        values.put("dietQuantity", dietQuantity);
+        values.put("calories", calories);
+
+        try {
+            long rowId = sqdb.insertOrThrow("diets", null, values);
+            Toast.makeText(context, "Diet inserted successfully!", Toast.LENGTH_SHORT).show();
+            Log.d("DbHandler", "Inserted diet row id: " + rowId);
+            return true;
+        } catch (Exception e) {
+            Toast.makeText(context, "Diet insert failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+            Log.d("DbHandler", "Diet insert failed: " + e.getMessage());
+            return false;
+        }
+    }
+    public boolean insertDietPlan(Context context, String planName, String diets) {
+        SQLiteDatabase sqdb = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+
+        values.put("PlanName", planName);
+        values.put("Diets", diets); // comma-separated diet names
+
+        try {
+            long rowId = sqdb.insertOrThrow("diet_plans", null, values);
+            Toast.makeText(context, "Diet plan inserted successfully!", Toast.LENGTH_SHORT).show();
+            Log.d("DbHandler", "Inserted diet plan row id: " + rowId);
+            return true;
+        } catch (Exception e) {
+            Toast.makeText(context, "Diet plan insert failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+            Log.d("DbHandler", "Diet plan insert failed: " + e.getMessage());
+            return false;
+        }
+    }
+
+
+
+
+
 }

@@ -26,10 +26,10 @@ public class WorkoutActivity extends AppCompatActivity {
 
         // Workout cards
         fullBody = findViewById(R.id.fullBody);
-        biceps = findViewById(R.id.biceps); // Correction later if biceps FrameLayout id exists
-        chestShoulder = findViewById(R.id.chestShoulder); // Correction later if chest_shoulder FrameLayout id exists
-        legs = findViewById(R.id.legs); // Correction later if legs FrameLayout id exists
-        customPlan = findViewById(R.id.customPlan); // Correction later if personalised FrameLayout id exists
+        biceps = findViewById(R.id.biceps);
+        chestShoulder = findViewById(R.id.chestShoulder);
+        legs = findViewById(R.id.legs);
+        customPlan = findViewById(R.id.customPlan);
 
         // Bottom bar buttons
         btnHome = findViewById(R.id.btnHome);
@@ -38,7 +38,7 @@ public class WorkoutActivity extends AppCompatActivity {
         btnProgress = findViewById(R.id.btnProgress);
         btnProfile = findViewById(R.id.btnProfile);
 
-        // Set color filter for bottom bar icons (as in your old code)
+        // Set color filter for bottom bar icons
         btnHome.setColorFilter(Color.GREEN);
         btnWorkoutIcon.setColorFilter(Color.GREEN);
         btnNutrient.setColorFilter(Color.GREEN);
@@ -46,64 +46,25 @@ public class WorkoutActivity extends AppCompatActivity {
         btnProfile.setColorFilter(Color.GREEN);
 
         // --- CLICK LISTENERS FOR WORKOUT CARDS ---
-
-        fullBody.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                openExercises("Full Body Workout");
-            }
-        });
-
-        biceps.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                openExercises("Biceps Workout");
-            }
-        });
-
-        chestShoulder.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                openExercises("Chest and Shoulder Workout");
-            }
-        });
-
-        legs.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                openExercises("Leg Workout");
-            }
-        });
-
-        customPlan.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                openExercises("Custom Plan");
-            }
-        });
+        fullBody.setOnClickListener(v -> openExercises("Full Body"));
+        biceps.setOnClickListener(v -> openExercises("Biceps"));
+        chestShoulder.setOnClickListener(v -> openExercises("Chest and Shoulder"));
+        legs.setOnClickListener(v -> openExercises("Legs"));
+        customPlan.setOnClickListener(v -> openExercises("Custom Plan"));
 
         // Optional: Bottom bar clicks
-        btnHome.setOnClickListener(v -> {
-            // TODO: Home activity intent
-        });
-        btnWorkoutIcon.setOnClickListener(v -> {
-            // Stay in this activity
-        });
-        btnNutrient.setOnClickListener(v -> {
-            // TODO: Open nutrient activity
-        });
-        btnProgress.setOnClickListener(v -> {
-            // TODO: Open progress activity
-        });
-        btnProfile.setOnClickListener(v -> {
-            // TODO: Open profile activity
-        });
+        btnHome.setOnClickListener(v -> { /* TODO: Home activity intent */ });
+        btnWorkoutIcon.setOnClickListener(v -> { /* Stay in this activity */ });
+        btnNutrient.setOnClickListener(v -> { /* TODO: Open nutrient activity */ });
+        btnProgress.setOnClickListener(v -> { /* TODO: Open progress activity */ });
+        btnProfile.setOnClickListener(v -> { /* TODO: Open profile activity */ });
     }
 
-    // Helper function to start ExercisesActivity with intent.putExtra
-    private void openExercises(String workoutName) {
+    // Helper function to start GenericListActivity with plan name for DB fetching
+    private void openExercises(String planName) {
         Intent i = new Intent(this, GenericListActivity.class);
         i.putExtra("TYPE", "EXERCISE");
+        i.putExtra("PLAN_NAME", planName); // Pass plan name for dynamic DB fetch
         startActivity(i);
     }
 }

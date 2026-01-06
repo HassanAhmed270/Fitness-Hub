@@ -1,6 +1,9 @@
 package com.example.selffit.ui;
 
+import android.content.ContentValues;
 import android.content.Intent;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
@@ -11,8 +14,10 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.example.selffit.MainActivity;
+import com.example.selffit.handler.InsertionDiet;
 import com.example.selffit.R;
+import com.example.selffit.handler.DbHandler;
+import com.example.selffit.handler.InsertionExercise;
 
 public class DashboardActivity extends AppCompatActivity {
     TextView welcome;
@@ -91,6 +96,53 @@ public class DashboardActivity extends AppCompatActivity {
                 startActivity(intent);
             }
         });
+        DbHandler db = new DbHandler(this);
+
+// 1️⃣ Check if any diet plan exists
+        Cursor cursor = db.getReadableDatabase().rawQuery("SELECT COUNT(*) FROM diet_plans", null);
+        boolean isEmpty = true;
+
+        if (cursor != null) {
+            if (cursor.moveToFirst()) {
+                int count = cursor.getInt(0);
+                if (count > 0) {
+                    isEmpty = false; // Data already exists
+                }
+            }
+            cursor.close();
+        }
+
+// 2️⃣ If empty, insert diets + diet plans
+        if (isEmpty) {
+            InsertionDiet.insertDiets(this);
+            InsertionDiet.insertDietPlans(this);
+        }
+
+        DbHandler db1 = new DbHandler(this);
+
+// Check exercises table
+        Cursor cursorEx = db1.getReadableDatabase().rawQuery("SELECT COUNT(*) FROM exercises", null);
+        boolean exercisesEmpty = true;
+
+        if (cursorEx != null) {
+            if (cursorEx.moveToFirst()) {
+                int count = cursorEx.getInt(0);
+                if (count > 0) exercisesEmpty = false;
+            }
+            cursorEx.close();
+        }
+
+// Insert exercises + workout plans if empty
+        if (exercisesEmpty) {
+            InsertionExercise.insertExercises(this);
+            InsertionExercise.insertWorkoutPlans(this);
+        }
+
+
+
+
+
+
 
     }
 }

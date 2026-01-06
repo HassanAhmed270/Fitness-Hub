@@ -6,6 +6,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -14,24 +15,58 @@ import com.example.selffit.data.DisplayItem;
 import com.example.selffit.data.Diet;
 import com.example.selffit.data.Exercise;
 
-public class GenericListActivity extends AppCompatActivity {
+import java.util.List;
 
+public class GenericListActivity extends AppCompatActivity {
     private LinearLayout container;
     private DisplayItem[] items;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.exercises); // SAME LAYOUT
+        setContentView(R.layout.exercises);
 
         container = findViewById(R.id.exerciseContainer);
 
         String type = getIntent().getStringExtra("TYPE");
+        String planName = getIntent().getStringExtra("PLAN_NAME"); // DB plan
 
         if ("EXERCISE".equals(type)) {
-            items = Exercise.exerciseList;
+            if (planName != null) {
+                List<Exercise> dbList = Exercise.getExerciseList(this, planName);
+                if (!dbList.isEmpty()) {
+                    items = dbList.toArray(new DisplayItem[0]);
+                } else {
+                    Toast.makeText(this, "No exercises found for this plan!", Toast.LENGTH_SHORT).show();
+//                    // fallback to static list if DB empty
+//                    items = Exercise.exerciseList;
+                }
+            } else {
+//                // fallback if planName is null
+//                items = Exercise.exerciseList;
+            }
         } else if ("DIET".equals(type)) {
-            items = Diet.dietList;
+            if (planName != null) {
+                // Fetch from DB for the given diet plan
+                List<Diet> dbList = Diet.getDietList(this, planName);
+                if (!dbList.isEmpty()) {
+                    items = dbList.toArray(new DisplayItem[0]);
+                } else {
+                    Toast.makeText(this, "No diets found for this plan!", Toast.LENGTH_SHORT).show();
+                    // fallback to static list if DB empty
+//                    items = Diet.dietList;
+                }
+            } else {
+                // fallback if planName is null
+//                items = Diet.dietList;
+            }
+        }
+
+
+        // Safety: prevent crash if items is still null
+        if (items == null || items.length == 0) {
+            Toast.makeText(this, "No items to display!", Toast.LENGTH_SHORT).show();
+            return;
         }
 
         loadItems();
@@ -50,15 +85,26 @@ public class GenericListActivity extends AppCompatActivity {
             subtitle.setText(item.getSubtitle());
 
             // Only enable click if this is an exercise
-            if (items == Exercise.exerciseList) { // OR: "EXERCISE".equals(getIntent().getStringExtra("TYPE"))
+            if ("EXERCISE".equals(getIntent().getStringExtra("TYPE"))) {
                 view.setOnClickListener(v -> {
                     Intent intent = new Intent(this, ExerciseDetailActivity.class);
                     intent.putExtra("TITLE", item.getTitle());
                     intent.putExtra("SUBTITLE", item.getSubtitle());
+
+                    // Pass plan name safely
+                    String planName = getIntent().getStringExtra("PLAN_NAME");
+                    if (planName != null) {
+                        intent.putExtra("PLAN_NAME", planName);
+                    }
+
+                    // Optional: pass exercise_name safely
+                    if (item.getTitle() != null) {
+                        intent.putExtra("exercise_name", item.getTitle());
+                    }
+
                     startActivity(intent);
                 });
             } else {
-                // If not exercise, disable click
                 view.setOnClickListener(null);
             }
 

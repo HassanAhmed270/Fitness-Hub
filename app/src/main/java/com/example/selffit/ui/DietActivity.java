@@ -33,19 +33,19 @@ public class DietActivity extends AppCompatActivity {
         FrameLayout cardMixed = findViewById(R.id.cardMixed);
 
         cardHighProtein.setOnClickListener(v ->
-                openDietList("HIGH_PROTEIN"));
+                openDietList("High_Protein"));
 
         cardBalanced.setOnClickListener(v ->
-                openDietList("BALANCED"));
+                openDietList("Balanced"));
 
         cardMixed.setOnClickListener(v ->
-                openDietList("MIXED"));
+                openDietList("Mixed"));
     }
 
-    private void openDietList(String category) {
+    private void openDietList(String planName) {
         Intent intent = new Intent(this, GenericListActivity.class);
         intent.putExtra("TYPE", "DIET");
-        intent.putExtra("CATEGORY", category);
+        intent.putExtra("PLAN_NAME", planName);
         startActivity(intent);
     }
 }

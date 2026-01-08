@@ -5,6 +5,7 @@ import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
+import android.icu.util.Calendar;
 import android.util.Log;
 import android.widget.Toast;
 
@@ -48,7 +49,7 @@ public class DbHandler extends SQLiteOpenHelper {
                 "ProgressPercentage INTEGER, " +
                 "CaloriesBurnedThisDay INTEGER, " +
                 "CaloriesBurnedPerMonth INTEGER, " +
-                "Weight REAL, " +
+                "Weight TEXT, " +
                 "BmiIndex TEXT" +
                 ")";
         db.execSQL(createProgressTable);
@@ -146,7 +147,7 @@ public class DbHandler extends SQLiteOpenHelper {
                 String emailDb = cursor.getString(cursor.getColumnIndexOrThrow("Email"));
                 String pwd = cursor.getString(cursor.getColumnIndexOrThrow("Password"));
                 int age = cursor.getInt(cursor.getColumnIndexOrThrow("Age"));
-                double weight = cursor.getDouble(cursor.getColumnIndexOrThrow("Weight"));
+                String weight = cursor.getString(cursor.getColumnIndexOrThrow("Weight"));
                 String goal = cursor.getString(cursor.getColumnIndexOrThrow("Goal"));
 
                 user = new User(id, name, emailDb, pwd, age, weight, goal);
@@ -187,6 +188,7 @@ public class DbHandler extends SQLiteOpenHelper {
         }
     }
 
+
     // Optional: Fetch user progress
     public Cursor getUserProgress(int userId) {
         SQLiteDatabase sqdb = this.getReadableDatabase();
@@ -198,6 +200,45 @@ public class DbHandler extends SQLiteOpenHelper {
                 null, null, "Day ASC"
         );
     }
+    // DbHandler.java
+    public String getUserBmi(int userId) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        String bmiRecord = null;
+
+        Cursor cursor = db.rawQuery(
+                "SELECT BmiIndex FROM user_progress WHERE UserId = ? ORDER BY Day DESC LIMIT 1",
+                new String[]{String.valueOf(userId)}
+        );
+
+        if (cursor != null && cursor.moveToFirst()) {
+            bmiRecord = cursor.getString(cursor.getColumnIndexOrThrow("BmiIndex"));
+            cursor.close();
+        }
+
+        return bmiRecord; // can be null if no record exists
+    }
+    // DbHandler.java
+    public void updateUserBmi(int userId, String newBmi) {
+        SQLiteDatabase db = this.getWritableDatabase();
+
+        // 1️⃣ Get current BMI string
+        String bmiRecord = getUserBmi(userId);
+
+        // 3️⃣ Set new BMI as last
+        bmiRecord= String.valueOf(newBmi);
+
+        // 5️⃣ Update database
+        ContentValues cv = new ContentValues();
+        cv.put("BmiIndex", bmiRecord);
+
+        int rows = db.update("user_progress", cv, "UserId = ?", new String[]{String.valueOf(userId)});
+        if (rows == 0) {
+            // If no row exists, insert new
+            cv.put("UserId", userId);
+            db.insert("user_progress", null, cv);
+        }
+    }
+
 
 
     //---------------EXERCISE CASE----------------

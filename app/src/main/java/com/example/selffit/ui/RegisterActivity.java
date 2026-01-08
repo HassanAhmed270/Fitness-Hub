@@ -68,7 +68,7 @@ public class RegisterActivity extends AppCompatActivity {
                         emailValue,
                         passwordValue,
                         Integer.parseInt(ageValue),
-                        (float) Double.parseDouble(weightValue),
+                        weightValue,
                         goalValue
                 );
 

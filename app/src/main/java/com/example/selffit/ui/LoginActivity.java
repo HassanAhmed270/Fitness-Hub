@@ -37,8 +37,12 @@ public class LoginActivity extends AppCompatActivity {
                 User user = dbh.loginUser(LoginActivity.this,emailValue, passwordValue);
                 if (user != null) {
                     String username = user.getName();
+                    int userId=user.getUserId();
+                    String weight=user.getWeight();
                     Intent intent = new Intent(LoginActivity.this, DashboardActivity.class);
                     intent.putExtra("USERNAME_KEY", username);
+                    intent.putExtra("USER_ID",userId);
+                    intent.putExtra("WEIGHT",weight);
                     startActivity(intent);
                     finish();
                 } else {

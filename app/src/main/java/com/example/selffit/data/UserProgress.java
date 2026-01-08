@@ -8,24 +8,23 @@ public class UserProgress {
     private int progressPercentage;
     private int caloriesBurnedThisDay;
     private int caloriesBurnedPerMonth;
-    private float weight;
-    private float bmiIndex;
+    private String weightRecord;
+    private String bmiIndexRecord;
 
-    public UserProgress(int progressId, int userId, String day,
+    public UserProgress(int userId, String day,
                         int progressPercentage,
                         int caloriesBurnedThisDay,
                         int caloriesBurnedPerMonth,
-                        float weight,
-                        float bmiIndex) {
+                        String weight,
+                        String bmiIndex) {
 
-        this.progressId = progressId;
         this.userId = userId;
         this.day = day;
         this.progressPercentage = progressPercentage;
         this.caloriesBurnedThisDay = caloriesBurnedThisDay;
         this.caloriesBurnedPerMonth = caloriesBurnedPerMonth;
-        this.weight = weight;
-        this.bmiIndex = bmiIndex;
+        this.weightRecord = weight;
+        this.bmiIndexRecord = bmiIndex;
     }
 
     public int getProgressId() {
@@ -56,11 +55,11 @@ public class UserProgress {
         return caloriesBurnedPerMonth;
     }
 
-    public float getWeight() {
-        return weight;
+    public String getWeight() {
+        return weightRecord;
     }
 
-    public float getBmiIndex() {
-        return bmiIndex;
+    public String getBmiIndex() {
+        return bmiIndexRecord;
     }
 }

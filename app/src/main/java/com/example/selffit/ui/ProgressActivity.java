@@ -1,57 +1,92 @@
 package com.example.selffit.ui;
 
+import android.content.Intent;
+import android.database.Cursor;
 import android.os.Bundle;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.selffit.R;
+import com.example.selffit.data.User;
+import com.example.selffit.data.UserProgress;
+import com.example.selffit.handler.DbHandler;
 import com.jjoe64.graphview.GraphView;
 import com.jjoe64.graphview.series.DataPoint;
 import com.jjoe64.graphview.series.LineGraphSeries;
-
 public class ProgressActivity extends AppCompatActivity {
+
+    TextView calories, day,bmi;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.progress_activity);
 
+        calories = findViewById(R.id.caloriesToday);
+        day = findViewById(R.id.dayNo);
+        int userId = getIntent().getIntExtra("USER_ID", -1);
+        if (userId == -1) {
+            Toast.makeText(this, "User not found", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
+        DbHandler dbh = new DbHandler(this);
+        Cursor cursor = dbh.getUserProgress(userId);
+
+        String weightRecord = null;
+        String bmiRecord = null;
+        int caloriesToday = 0;
+        String dayValue = "";
+
+        if (cursor != null && cursor.moveToFirst()) {
+
+            weightRecord = cursor.getString(
+                    cursor.getColumnIndexOrThrow("Weight")
+            );
+
+            bmiRecord = cursor.getString(
+                    cursor.getColumnIndexOrThrow("BmiIndex")
+            );
+
+            caloriesToday = cursor.getInt(
+                    cursor.getColumnIndexOrThrow("CaloriesBurnedThisDay")
+            );
+
+            dayValue = cursor.getString(
+                    cursor.getColumnIndexOrThrow("Day")
+            );
+
+            cursor.close();
+        } else {
+            Toast.makeText(this, "No progress data found", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        updateBMI(bmiRecord);
+        calories.setText(String.valueOf(caloriesToday));
+        day.setText(dayValue);
+
         GraphView graph = findViewById(R.id.graph);
         GraphView bmiGraph = findViewById(R.id.bmiGraph);
 
-        // Weight series
-        LineGraphSeries<DataPoint> series = new LineGraphSeries<>(new DataPoint[]{
-                new DataPoint(1, 60),
-                new DataPoint(2, 69),
-                new DataPoint(3, 65),
-                new DataPoint(4, 67),
-                new DataPoint(5, 66)
-        });
+        // ------------------- WEIGHT GRAPH -------------------
+        LineGraphSeries<DataPoint> weightSeries =
+                new LineGraphSeries<>(convertStringToSeries(weightRecord));
 
-        // BMI series
-        LineGraphSeries<DataPoint> bmiSeries = new LineGraphSeries<>(new DataPoint[]{
-                new DataPoint(1, 18),
-                new DataPoint(2, 19),
-                new DataPoint(3, 22),
-                new DataPoint(4, 16),
-                new DataPoint(5, 22),
-                new DataPoint(6, 16),
-                new DataPoint(7, 16),
+        styleSeries(weightSeries);
 
-        });
+        graph.addSeries(weightSeries);
 
-        // Common graph styling
-        series.setDrawDataPoints(true);
-        series.setDataPointsRadius(10);
-        series.setThickness(5);
+        // ------------------- BMI GRAPH -------------------
+        LineGraphSeries<DataPoint> bmiSeries =
+                new LineGraphSeries<>(convertStringToSeries(bmiRecord));
 
-        bmiSeries.setDrawDataPoints(true);
-        bmiSeries.setDataPointsRadius(10);
-        bmiSeries.setThickness(5);
+        styleSeries(bmiSeries);
 
-        // Weight tap listener with categorization
-        series.setOnDataPointTapListener((s, dataPoint) -> {
+        bmiGraph.addSeries(bmiSeries);
+        // ------------------- TAP LISTENERS -------------------
+        weightSeries.setOnDataPointTapListener((s, dataPoint) -> {
             double weight = dataPoint.getY();
             String category;
 
@@ -62,14 +97,13 @@ public class ProgressActivity extends AppCompatActivity {
 
             Toast.makeText(
                     this,
-                    "Day: " + (int) dataPoint.getX() +
-                            " | Weight: " + weight +
-                            " kg\nCategory: " + category,
+                    "Day: " + (int) dataPoint.getX()
+                            + " | Weight: " + weight
+                            + " kg\nCategory: " + category,
                     Toast.LENGTH_SHORT
             ).show();
         });
 
-        // BMI tap listener with standard BMI classification
         bmiSeries.setOnDataPointTapListener((s, dataPoint) -> {
             double bmi = dataPoint.getY();
             String category;
@@ -81,61 +115,101 @@ public class ProgressActivity extends AppCompatActivity {
 
             Toast.makeText(
                     this,
-                    "Day: " + (int) dataPoint.getX() +
-                            " | BMI: " + bmi +
-                            "\nCategory: " + category,
+                    "Day: " + (int) dataPoint.getX()
+                            + " | BMI: " + bmi
+                            + "\nCategory: " + category,
                     Toast.LENGTH_SHORT
             ).show();
         });
 
-        // Add series to graphs
-        graph.addSeries(series);
-        bmiGraph.addSeries(bmiSeries);
+        // ------------------- GRAPH SETTINGS -------------------
+        setupWeightGraph(graph);
+        setupBmiGraph(bmiGraph);
+    }
 
-        // ------------------- SCALE SETTINGS -------------------
+    private void updateBMI(String record) {
+        String[] values = record.split(",");
+        String lastValue = "0"; // default if record is empty
 
-        // Weight Graph
+        if (values.length > 0) {
+            lastValue = values[values.length - 1]; // last element in array
+            bmi=findViewById(R.id.bmiRecord);
+            bmi.setText(lastValue);
+        }
+    }
+
+    // ------------------- HELPERS -------------------
+
+    private DataPoint[] convertStringToSeries(String record) {
+        int totalPoints = 7; // always show 7 days
+        DataPoint[] points = new DataPoint[totalPoints];
+
+        if (record == null || record.trim().isEmpty()) {
+            // No data, fill all 7 with 0
+            for (int i = 0; i < totalPoints; i++) {
+                points[i] = new DataPoint(i + 1, 0);
+            }
+            return points;
+        }
+
+        String[] values = record.split(",");
+
+        for (int i = 0; i < totalPoints; i++) {
+            double y = 0; // default 0
+            if (i < values.length) {
+                try {
+                    y = Double.parseDouble(values[i].trim());
+                } catch (NumberFormatException e) {
+                    y = 0; // bad data safety
+                }
+            }
+            points[i] = new DataPoint(i + 1, y);
+        }
+        return points;
+    }
+
+
+    private void styleSeries(LineGraphSeries<DataPoint> series) {
+        series.setDrawDataPoints(true);
+        series.setDataPointsRadius(10);
+        series.setThickness(5);
+    }
+
+    private void setupWeightGraph(GraphView graph) {
         graph.getViewport().setXAxisBoundsManual(true);
-        graph.getViewport().setMinX(0);
-        graph.getViewport().setMaxX(6);
+        graph.getViewport().setMinX(1);
+        graph.getViewport().setMaxX(7);
 
         graph.getViewport().setYAxisBoundsManual(true);
-        graph.getViewport().setMinY(50);
-        graph.getViewport().setMaxY(90);
+        graph.getViewport().setMinY(40);
+        graph.getViewport().setMaxY(100);
 
         graph.getGridLabelRenderer().setHorizontalAxisTitle("Day");
         graph.getGridLabelRenderer().setVerticalAxisTitle("Weight (kg)");
 
-        // BMI Graph
-        bmiGraph.getViewport().setXAxisBoundsManual(true);
-        bmiGraph.getViewport().setMinX(0);
-        bmiGraph.getViewport().setMaxX(8);
+        applyLabelStyle(graph);
+    }
 
-        bmiGraph.getViewport().setYAxisBoundsManual(true);
-        bmiGraph.getViewport().setMinY(15);
-        bmiGraph.getViewport().setMaxY(35);
+    private void setupBmiGraph(GraphView graph) {
+        graph.getViewport().setXAxisBoundsManual(true);
+        graph.getViewport().setMinX(1);
+        graph.getViewport().setMaxX(7);
 
-        bmiGraph.getGridLabelRenderer().setHorizontalAxisTitle("Day");
-        bmiGraph.getGridLabelRenderer().setVerticalAxisTitle("BMI");
+        graph.getViewport().setYAxisBoundsManual(true);
+        graph.getViewport().setMinY(15);
+        graph.getViewport().setMaxY(40);
 
-        // Common styling for labels
+        graph.getGridLabelRenderer().setHorizontalAxisTitle("Day");
+        graph.getGridLabelRenderer().setVerticalAxisTitle("BMI");
+
+        applyLabelStyle(graph);
+    }
+
+    private void applyLabelStyle(GraphView graph) {
         int white = android.graphics.Color.WHITE;
         graph.getGridLabelRenderer().setHorizontalLabelsColor(white);
         graph.getGridLabelRenderer().setVerticalLabelsColor(white);
         graph.getGridLabelRenderer().setHorizontalAxisTitleColor(white);
         graph.getGridLabelRenderer().setVerticalAxisTitleColor(white);
-
-        bmiGraph.getGridLabelRenderer().setHorizontalLabelsColor(white);
-        bmiGraph.getGridLabelRenderer().setVerticalLabelsColor(white);
-        bmiGraph.getGridLabelRenderer().setHorizontalAxisTitleColor(white);
-        bmiGraph.getGridLabelRenderer().setVerticalAxisTitleColor(white);
-
-        graph.getGridLabelRenderer().setNumHorizontalLabels(5);
-        graph.getGridLabelRenderer().setNumVerticalLabels(6);
-        graph.getGridLabelRenderer().setHumanRounding(true);
-
-        bmiGraph.getGridLabelRenderer().setNumHorizontalLabels(5);
-        bmiGraph.getGridLabelRenderer().setNumVerticalLabels(6);
-        bmiGraph.getGridLabelRenderer().setHumanRounding(true);
     }
 }

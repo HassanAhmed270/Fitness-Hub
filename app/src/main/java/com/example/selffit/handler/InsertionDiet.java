@@ -19,9 +19,9 @@ public class InsertionDiet {
 
     // Hardcoded diet plans using categories
     public static Object[][] dietPlans = {
-            {"HIGH_PROTEIN", "Grilled Chicken,Protein Shake,Boiled Eggs,Greek Yogurt,Nuts"},
-            {"BALANCED", "Oats,Brown Rice,Salad,Boiled Eggs,Quinoa"},
-            {"MIXED", "Oats,Grilled Chicken,Salad,Protein Shake,Nuts"}
+            {"High_Protein", "Grilled Chicken,Protein Shake,Boiled Eggs,Greek Yogurt,Nuts"},
+            {"Balanced", "Oats,Brown Rice,Salad,Boiled Eggs,Quinoa"},
+            {"Mixed", "Oats,Grilled Chicken,Salad,Protein Shake,Nuts"}
     };
 
     // Insert diets into DB

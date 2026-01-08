@@ -6,13 +6,13 @@ public class User {
     private String name;
     private String email;
     private String password;
-    private float weight;
+    String  weight;
     private float height; // optional, keep for future
     private int age;
     private String goal;
 
     // Registration constructor (without userId)
-    public User(String name, String email, String password, int age, float weight, String goal) {
+    public User(String name, String email, String password, int age, String weight, String goal) {
         this.name = name;
         this.email = email;
         this.password = password;
@@ -22,13 +22,13 @@ public class User {
     }
 
     // DB constructor (with userId)
-    public User(int userId, String name, String email, String password, int age, double weight, String goal) {
+    public User(int userId, String name, String email, String password, int age, String weight, String goal) {
         this.userId = userId;
         this.name = name;
         this.email = email;
         this.password = password;
         this.age = age;
-        this.weight = (float) weight; // cast double to float
+        this.weight = weight; // cast double to float
         this.goal = goal;
     }
 
@@ -81,11 +81,11 @@ public class User {
         this.password = password;
     }
 
-    public float getWeight() {
+    public String getWeight() {
         return weight;
     }
 
-    public void setWeight(float weight) {
+    public void setWeight(String weight) {
         this.weight = weight;
     }
 }

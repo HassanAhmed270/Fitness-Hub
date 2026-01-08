@@ -144,7 +144,7 @@
             android:layout_height="50dp"
             android:gravity="center_vertical"
             android:text="★ Daily Tip"
-            android:textColor="#CA2323"
+            android:textColor="#23C4CA"
             android:textSize="22sp"
             android:textStyle="bold" />
 

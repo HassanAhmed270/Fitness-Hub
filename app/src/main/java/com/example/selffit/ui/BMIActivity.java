@@ -1,10 +1,8 @@
 package com.example.selffit.ui;
 
-import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.EditText;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -12,59 +10,65 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.selffit.R;
+import com.example.selffit.handler.DbHandler;
+
+import java.util.ArrayList;
+import java.util.Arrays;
 
 public class BMIActivity extends AppCompatActivity {
 
-    private EditText etWeight, etHeight;
-    private TextView today;
+    private EditText etWeight, etFeet;
+    private int userId;
+    private DbHandler db;
+    private String bmiRecord; // comma separated BMI values
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.bmi_check);
 
-        // Bind views
+        // -------------------- BIND VIEWS --------------------
         LinearLayout btnCheck = findViewById(R.id.btnChecker);
         etWeight = findViewById(R.id.etWeight);
-        etHeight = findViewById(R.id.etHeight);
-        today = findViewById(R.id.todayBMI);
+        etFeet = findViewById(R.id.etFeet);
 
-        // Icon tinting
-        ImageView btnProgress = findViewById(R.id.btnProgress);
-        ImageView btnProfile = findViewById(R.id.btnProfile);
-        ImageView btnNutrient = findViewById(R.id.btnNutrient);
-        ImageView imgIcon = findViewById(R.id.imgIcon);
 
-        btnProgress.setColorFilter(Color.GREEN);
-        btnProfile.setColorFilter(Color.GREEN);
-        btnNutrient.setColorFilter(Color.GREEN);
-        imgIcon.setColorFilter(Color.YELLOW);
+        // -------------------- USER ID --------------------
+        userId = getIntent().getIntExtra("USER_ID", -1);
+        if (userId == -1) {
+            Toast.makeText(this, "User not found", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
 
-        // Button click → BMI calculation
+        db = new DbHandler(this);
+
+        // -------------------- LOAD PREVIOUS BMI --------------------
+        // ONLY WORKING PART (as you requested)
+        bmiRecord = db.getUserBmi(userId);
+        ArrayList<String> recordList = new ArrayList<>(Arrays.asList(bmiRecord.split(",")));
+        // -------------------- BUTTON CLICK --------------------
         btnCheck.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
 
                 String weightStr = etWeight.getText().toString().trim();
-                String heightStr = etHeight.getText().toString().trim();
+                String feetStr = etFeet.getText().toString().trim();
 
-                // Validation
                 if (weightStr.isEmpty()) {
                     etWeight.setError("Enter weight");
                     etWeight.requestFocus();
                     return;
                 }
 
-                if (heightStr.isEmpty()) {
-                    etHeight.setError("Enter height");
-                    etHeight.requestFocus();
-                    return;
+                if (feetStr.isEmpty()) {
+                    feetStr = "0";
                 }
 
                 double weightKg = Double.parseDouble(weightStr);
-                double heightCm = Double.parseDouble(heightStr);
-                double heightM = heightCm / 100;
+                double feet = Double.parseDouble(feetStr);
 
+                double heightM = feet * 12 * 0.0254;
                 double bmi = weightKg / (heightM * heightM);
                 double bmiRounded = Math.round(bmi * 10.0) / 10.0;
 
@@ -79,16 +83,19 @@ public class BMIActivity extends AppCompatActivity {
                     category = "Obese";
                 }
 
-                // Show BMI on screen
-                today.setText(String.valueOf(bmiRounded));
-
-                // Toast result
                 Toast.makeText(
                         BMIActivity.this,
                         "BMI: " + bmiRounded + "\nCategory: " + category,
                         Toast.LENGTH_LONG
                 ).show();
+                if (!recordList.isEmpty()) {
+                    recordList.remove(0);
+                }
+                recordList.add(String.valueOf(bmiRounded));
+                bmiRecord = String.join(",", recordList);
+                db.updateUserBmi(userId, bmiRecord);
             }
         });
+
     }
 }

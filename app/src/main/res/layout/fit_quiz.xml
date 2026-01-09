@@ -26,14 +26,14 @@
             <!-- HEADER -->
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical">
+                android:layout_height="128dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
                 <ImageView
                     android:layout_width="42dp"
                     android:layout_height="42dp"
-                    android:src="@drawable/fit_quiz"/>
+                    android:src="@drawable/fit_quiz" />
 
                 <LinearLayout
                     android:layout_width="wrap_content"
@@ -47,169 +47,97 @@
                         android:text="Daily Quiz"
                         android:textColor="#FFFFFF"
                         android:textSize="18sp"
-                        android:textStyle="bold"/>
+                        android:textStyle="bold" />
 
+                    <!-- Day number -->
                     <TextView
+                        android:id="@+id/tvDayNumber"
                         android:layout_width="200dp"
                         android:layout_height="20dp"
                         android:text="Day 15 of 30"
                         android:textColor="#FFFFFF"
-                        android:textSize="12sp"/>
+                        android:textSize="12sp" />
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- QUESTION COUNT -->
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="26dp"
-                android:layout_marginTop="12dp"
-                android:text="Question 3 of 10"
-                android:textColor="#7CFFB2"
-                android:textSize="16sp"
-                android:textStyle="bold"/>
-
             <!-- QUESTION CARD -->
-            <LinearLayout
+            <TextView
+                android:id="@+id/tvQuestion"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:background="@drawable/bg_card_button"
-                android:padding="16dp">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="What is the recommended amount of daily water intake for optimal fitness?"
-                    android:textColor="#FFFFFF"
-                    android:textSize="18sp"
-                    android:textStyle="bold"/>
-            </LinearLayout>
+                android:layout_height="37dp"
+                android:layout_marginTop="12dp"
+                android:text="Question goes here"
+                android:textColor="#FFFFFF"
+                android:textSize="18sp"
+                android:textStyle="bold" />
 
             <!-- OPTION A -->
             <LinearLayout
+                android:id="@+id/optionA"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
+                android:layout_height="60dp"
                 android:layout_marginTop="12dp"
                 android:background="@drawable/bg_card_button"
                 android:gravity="center_vertical"
-                android:padding="14dp">
+                android:padding="16dp">
 
                 <TextView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:text="A"
+                    android:id="@+id/optionAText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Option A"
                     android:textColor="#FFFFFF"
-                    android:textStyle="bold"
-                    android:gravity="center"/>
-
-                <TextView
-                    android:layout_width="260dp"
-                    android:layout_height="24dp"
-                    android:layout_marginStart="12dp"
-                    android:text="1–2 liters per day"
-                    android:textColor="#FFFFFF"/>
+                    android:textSize="16sp"
+                    android:textStyle="bold"/>
             </LinearLayout>
 
             <!-- OPTION B -->
             <LinearLayout
+                android:id="@+id/optionB"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
+                android:layout_height="60dp"
                 android:layout_marginTop="10dp"
                 android:background="@drawable/bg_card_button"
                 android:gravity="center_vertical"
-                android:padding="14dp">
+                android:padding="16dp">
 
                 <TextView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:text="B"
+                    android:id="@+id/optionBText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Option B"
                     android:textColor="#FFFFFF"
-                    android:textStyle="bold"
-                    android:gravity="center"/>
-
-                <TextView
-                    android:layout_width="260dp"
-                    android:layout_height="24dp"
-                    android:layout_marginStart="12dp"
-                    android:text="2–3 liters per day"
-                    android:textColor="#FFFFFF"/>
+                    android:textSize="16sp"
+                    android:textStyle="bold"/>
             </LinearLayout>
 
             <!-- OPTION C -->
             <LinearLayout
+                android:id="@+id/optionC"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
+                android:layout_height="60dp"
                 android:layout_marginTop="10dp"
                 android:background="@drawable/bg_card_button"
                 android:gravity="center_vertical"
-                android:padding="14dp">
+                android:padding="16dp">
 
                 <TextView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:text="C"
-                    android:textColor="#7CFFB2"
-                    android:textStyle="bold"
-                    android:gravity="center"/>
-
-                <TextView
-                    android:layout_width="260dp"
-                    android:layout_height="24dp"
-                    android:layout_marginStart="12dp"
-                    android:text="3–4 liters per day"
-                    android:textColor="#7CFFB2"/>
-            </LinearLayout>
-
-            <!-- OPTION D -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/bg_card_button"
-                android:gravity="center_vertical"
-                android:padding="14dp">
-
-                <TextView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:text="D"
+                    android:id="@+id/optionCText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Option C"
                     android:textColor="#FFFFFF"
-                    android:textStyle="bold"
-                    android:gravity="center"/>
-
-                <TextView
-                    android:layout_width="260dp"
-                    android:layout_height="24dp"
-                    android:layout_marginStart="12dp"
-                    android:text="4–5 liters per day"
-                    android:textColor="#FFFFFF"/>
+                    android:textSize="16sp"
+                    android:textStyle="bold"/>
             </LinearLayout>
-
-            <!-- NEXT BUTTON -->
-            <Button
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="20dp"
-                android:background="@drawable/login_button_background"
-                android:text="Next Question"
-                android:textColor="#FFFFFF"
-                android:textStyle="bold"/>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="22dp"
-                android:layout_marginTop="10dp"
-                android:gravity="center"
-                android:text="Skip Question"
-                android:textColor="#FFFFFF"
-                android:textSize="13sp"/>
 
             <!-- CURRENT PROGRESS -->
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="157dp"
                 android:layout_marginTop="18dp"
                 android:background="@drawable/bg_card_button"
+                android:gravity="center_vertical"
                 android:orientation="vertical"
                 android:padding="16dp">
 
@@ -218,7 +146,7 @@
                     android:layout_height="22dp"
                     android:text="Current Progress"
                     android:textColor="#FFFFFF"
-                    android:textStyle="bold"/>
+                    android:textStyle="bold" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -228,62 +156,33 @@
                     android:weightSum="3">
 
                     <TextView
+                        android:id="@+id/tvCorrect"
                         android:layout_width="0dp"
                         android:layout_height="40dp"
                         android:layout_weight="1"
-                        android:text="7\nCorrect"
-                        android:textColor="#7CFFB2"
-                        android:gravity="center"/>
+                        android:gravity="center"
+                        android:text="0\nCorrect"
+                        android:textColor="#7CFFB2" />
 
                     <TextView
+                        android:id="@+id/tvIncorrect"
                         android:layout_width="0dp"
                         android:layout_height="40dp"
                         android:layout_weight="1"
-                        android:text="2\nIncorrect"
-                        android:textColor="#FF6B6B"
-                        android:gravity="center"/>
+                        android:gravity="center"
+                        android:text="0\nIncorrect"
+                        android:textColor="#FF6B6B" />
 
                     <TextView
+                        android:id="@+id/tvAccuracy"
                         android:layout_width="0dp"
                         android:layout_height="40dp"
                         android:layout_weight="1"
-                        android:text="70%\nAccuracy"
-                        android:textColor="#4DA6FF"
-                        android:gravity="center"/>
+                        android:gravity="center"
+                        android:text="0%\nAccuracy"
+                        android:textColor="#4DA6FF" />
                 </LinearLayout>
 
-            </LinearLayout>
-
-            <!-- RECENT ATTEMPT -->
-            <TextView
-                android:layout_width="200dp"
-                android:layout_height="22dp"
-                android:layout_marginTop="18dp"
-                android:text="Recent Attempts"
-                android:textColor="#FFFFFF"
-                android:textStyle="bold"/>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/bg_card_button"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="14dp">
-
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:src="@drawable/fit_quiz"
-                    android:tint="#7CFFB2" />
-
-                <TextView
-                    android:layout_width="200dp"
-                    android:layout_height="24dp"
-                    android:layout_marginStart="12dp"
-                    android:text="Day 14  •  8/10"
-                    android:textColor="#FFFFFF" />
             </LinearLayout>
 
         </LinearLayout>

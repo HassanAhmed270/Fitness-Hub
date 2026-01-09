@@ -90,18 +90,25 @@ public class BMIActivity extends AppCompatActivity {
                         "BMI: " + bmiRounded + "\nCategory: " + category,
                         Toast.LENGTH_LONG
                 ).show();
-                if (!recordList.isEmpty()) {
-                    recordList.remove(0);
+                // ===== BMI RECORDS =====
+                if (!recordList.isEmpty() && recordList.size() > 6) {
+                    recordList.subList(0, recordList.size() - 6).clear();
                 }
                 recordList.add(String.valueOf(bmiRounded));
-                bmiRecord = String.join(",", recordList);
+
+                String bmiRecord = String.join(",", recordList);
                 db.updateUserBmi(userId, bmiRecord);
-                if (!weightList.isEmpty()) {
-                    weightList.remove(0);
+
+
+// ===== WEIGHT RECORDS (SAME LOGIC) =====
+                if (!weightList.isEmpty() && weightList.size() > 6) {
+                    weightList.subList(0, weightList.size() - 6).clear();
                 }
                 weightList.add(String.valueOf(weightKg));
-                bmiRecord = String.join(",", weightList);
+
+                String weightRecord = String.join(",", weightList);
                 db.updateUserWeight(userId, weightRecord);
+
             }
         });
 

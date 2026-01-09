@@ -19,6 +19,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.selffit.R;
 import com.example.selffit.data.Exercise;
+import com.example.selffit.handler.DbHandler;
 
 import java.util.HashMap;
 import java.util.List;
@@ -40,7 +41,8 @@ public class ExerciseDetailActivity extends AppCompatActivity {
     private int currentExerciseIndex = -1;
     private List<Exercise> exerciseList;
     private HashMap<String, String> exerciseDescriptions;
-
+    private int totalCaloriesBurned = 0;
+    private int userId;
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -56,6 +58,14 @@ public class ExerciseDetailActivity extends AppCompatActivity {
         surfaceView = findViewById(R.id.surfaceView);
         timerContainer = findViewById(R.id.timerContainer);
         timerContainer.setVisibility(View.INVISIBLE);
+
+
+        userId = getIntent().getIntExtra("USER_ID", -1);
+        if (userId == -1) {
+            Toast.makeText(this, "User not found", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
 
         // --- Hardcoded descriptions (optional: can move to DB later) ---
         exerciseDescriptions = new HashMap<>();
@@ -171,6 +181,8 @@ public class ExerciseDetailActivity extends AppCompatActivity {
     }
 
     private void moveToNextExercise() {
+        // 🔹 current exercise ki calories add karo
+        addCaloriesOfCurrentExercise();
         if (exerciseList == null || exerciseList.isEmpty()) return;
 
         if (currentExerciseIndex < exerciseList.size() - 1) {
@@ -179,7 +191,10 @@ public class ExerciseDetailActivity extends AppCompatActivity {
             currentExerciseName = next.getName();
             setExercise(next.getName(), next.getRepsPerSet());
         } else {
-            Toast.makeText(this, "All exercises completed!", Toast.LENGTH_SHORT).show();
+            saveTotalCaloriesToDb();
+            Toast.makeText(this,
+                    "Workout completed! Calories burned: " + totalCaloriesBurned,
+                    Toast.LENGTH_LONG).show();
         }
     }
 
@@ -230,4 +245,18 @@ public class ExerciseDetailActivity extends AppCompatActivity {
         releaseVideo();
         if (countDownTimer != null) countDownTimer.cancel();
     }
+    private void addCaloriesOfCurrentExercise() {
+        if (exerciseList == null || currentExerciseIndex < 0) return;
+
+        Exercise current = exerciseList.get(currentExerciseIndex);
+        int calories = (int) current.getCalories();
+        totalCaloriesBurned += calories;
+    }
+    private void saveTotalCaloriesToDb() {
+        DbHandler db = new DbHandler(this);
+        db.updateUserCalories(userId, totalCaloriesBurned);
+    }
+
+
+
 }

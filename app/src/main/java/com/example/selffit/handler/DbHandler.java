@@ -217,6 +217,37 @@ public class DbHandler extends SQLiteOpenHelper {
 
         return bmiRecord; // can be null if no record exists
     }
+    public int getUserCalories(int userId) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        int caloriesMonth=0;
+
+        Cursor cursor = db.rawQuery(
+                "SELECT CaloriesBurnedPerMonth FROM user_progress WHERE UserId = ? ORDER BY Day DESC LIMIT 1",
+                new String[]{String.valueOf(userId)}
+        );
+
+        if (cursor != null && cursor.moveToFirst()) {
+            caloriesMonth= cursor.getInt(cursor.getColumnIndexOrThrow("CaloriesBurnedPerMonth"));
+            cursor.close();
+        }
+        return caloriesMonth; // can be null if no record exists
+    }
+
+    public String getUserWeight(int userId) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        String weightRecord = null;
+        Cursor cursor = db.rawQuery(
+                "SELECT Weight FROM user_progress WHERE UserId = ? ORDER BY Day DESC LIMIT 1",
+                new String[]{String.valueOf(userId)}
+        );
+
+        if (cursor != null && cursor.moveToFirst()) {
+            weightRecord = cursor.getString(cursor.getColumnIndexOrThrow("Weight"));
+            cursor.close();
+        }
+
+        return weightRecord; // can be null if no record exists
+    }
     // DbHandler.java
     public void updateUserBmi(int userId, String newBmi) {
         SQLiteDatabase db = this.getWritableDatabase();
@@ -234,6 +265,49 @@ public class DbHandler extends SQLiteOpenHelper {
         int rows = db.update("user_progress", cv, "UserId = ?", new String[]{String.valueOf(userId)});
         if (rows == 0) {
             // If no row exists, insert new
+            cv.put("UserId", userId);
+            db.insert("user_progress", null, cv);
+        }
+    }
+    public void updateUserWeight(int userId, String newWeight) {
+        SQLiteDatabase db = this.getWritableDatabase();
+
+        // 1️⃣ Get current Weight Stataus string
+        String weightRecord = getUserWeight(userId);
+
+        // 3️⃣ Set new Weight Status as last
+        weightRecord = String.valueOf(newWeight);
+
+        // 5️⃣ Update database
+        ContentValues cv = new ContentValues();
+        cv.put("Weight", weightRecord);
+
+        int rows = db.update("user_progress", cv, "UserId = ?", new String[]{String.valueOf(userId)});
+        if (rows == 0) {
+            // If no row exists, insert new
+            cv.put("UserId", userId);
+            db.insert("user_progress", null, cv);
+        }
+    }
+    public void updateUserCalories(int userId, int calories) {
+
+        SQLiteDatabase db = this.getWritableDatabase();
+
+        int caloriesMonth = getUserCalories(userId);
+        caloriesMonth = caloriesMonth + calories;
+
+        ContentValues cv = new ContentValues();
+        cv.put("CaloriesBurnedPerMonth", caloriesMonth);
+        cv.put("CaloriesBurnedThisDay", calories);
+
+        int rows = db.update(
+                "user_progress",
+                cv,
+                "UserId = ?",
+                new String[]{String.valueOf(userId)}
+        );
+        if (rows == 0) {
+            // No row exists → insert new
             cv.put("UserId", userId);
             db.insert("user_progress", null, cv);
         }

@@ -20,7 +20,7 @@ public class BMIActivity extends AppCompatActivity {
     private EditText etWeight, etFeet;
     private int userId;
     private DbHandler db;
-    private String bmiRecord; // comma separated BMI values
+    private String bmiRecord,weightRecord; // comma separated BMI values
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -47,6 +47,8 @@ public class BMIActivity extends AppCompatActivity {
         // ONLY WORKING PART (as you requested)
         bmiRecord = db.getUserBmi(userId);
         ArrayList<String> recordList = new ArrayList<>(Arrays.asList(bmiRecord.split(",")));
+        weightRecord = db.getUserWeight(userId);
+        ArrayList<String> weightList = new ArrayList<>(Arrays.asList(weightRecord.split(",")));
         // -------------------- BUTTON CLICK --------------------
         btnCheck.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -94,6 +96,12 @@ public class BMIActivity extends AppCompatActivity {
                 recordList.add(String.valueOf(bmiRounded));
                 bmiRecord = String.join(",", recordList);
                 db.updateUserBmi(userId, bmiRecord);
+                if (!weightList.isEmpty()) {
+                    weightList.remove(0);
+                }
+                weightList.add(String.valueOf(weightKg));
+                bmiRecord = String.join(",", weightList);
+                db.updateUserWeight(userId, weightRecord);
             }
         });
 

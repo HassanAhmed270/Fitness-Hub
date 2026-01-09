@@ -20,7 +20,7 @@ import java.util.List;
 public class GenericListActivity extends AppCompatActivity {
     private LinearLayout container;
     private DisplayItem[] items;
-
+    private int userId;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -30,6 +30,12 @@ public class GenericListActivity extends AppCompatActivity {
 
         String type = getIntent().getStringExtra("TYPE");
         String planName = getIntent().getStringExtra("PLAN_NAME"); // DB plan
+        userId = getIntent().getIntExtra("USER_ID", -1);
+        if (userId == -1) {
+            Toast.makeText(this, "User not found", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
 
         if ("EXERCISE".equals(type)) {
             if (planName != null) {
@@ -90,6 +96,7 @@ public class GenericListActivity extends AppCompatActivity {
                     Intent intent = new Intent(this, ExerciseDetailActivity.class);
                     intent.putExtra("TITLE", item.getTitle());
                     intent.putExtra("SUBTITLE", item.getSubtitle());
+                    intent.putExtra("USER_ID",userId);
 
                     // Pass plan name safely
                     String planName = getIntent().getStringExtra("PLAN_NAME");

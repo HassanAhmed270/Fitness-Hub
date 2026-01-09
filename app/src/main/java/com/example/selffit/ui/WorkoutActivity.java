@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -18,12 +19,17 @@ public class WorkoutActivity extends AppCompatActivity {
 
     // Bottom bar buttons
     ImageButton btnHome, btnWorkoutIcon, btnNutrient, btnProgress, btnProfile;
-
+    private int userId;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.workout_listing);
-
+        userId = getIntent().getIntExtra("USER_ID", -1);
+        if (userId == -1) {
+            Toast.makeText(this, "User not found", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
         // Workout cards
         fullBody = findViewById(R.id.fullBody);
         biceps = findViewById(R.id.biceps);
@@ -65,6 +71,7 @@ public class WorkoutActivity extends AppCompatActivity {
         Intent i = new Intent(this, GenericListActivity.class);
         i.putExtra("TYPE", "EXERCISE");
         i.putExtra("PLAN_NAME", planName); // Pass plan name for dynamic DB fetch
+        i.putExtra("USER_ID", userId);
         startActivity(i);
     }
 }

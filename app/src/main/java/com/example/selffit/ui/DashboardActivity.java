@@ -60,8 +60,11 @@ public class DashboardActivity extends AppCompatActivity {
 
         // Navigation
         workout = findViewById(R.id.btnWorkout);
-        workout.setOnClickListener(v ->
-                startActivity(new Intent(this, WorkoutActivity.class)));
+        workout.setOnClickListener(v ->{
+                Intent intent=new Intent(this, WorkoutActivity.class);
+                intent.putExtra("USER_ID", userId);
+                startActivity(intent);
+        });
 
         bmiChecker = findViewById(R.id.btnBMI);
         bmiChecker.setOnClickListener(v -> {

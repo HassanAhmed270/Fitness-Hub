@@ -12,7 +12,12 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.selffit.R;
 
+import java.util.Calendar;
+
 public class WorkoutActivity extends AppCompatActivity {
+    Calendar calendar = Calendar.getInstance();
+    int day = Calendar.getInstance().get(Calendar.DAY_OF_MONTH);
+     // ensures day is 1,2,...7
 
     // Workout card FrameLayouts
     FrameLayout fullBody, biceps, chestShoulder, legs, customPlan;
@@ -52,12 +57,18 @@ public class WorkoutActivity extends AppCompatActivity {
         btnProfile.setColorFilter(Color.GREEN);
 
         // --- CLICK LISTENERS FOR WORKOUT CARDS ---
-        fullBody.setOnClickListener(v -> openExercises("Full Body"));
-        biceps.setOnClickListener(v -> openExercises("Biceps"));
-        chestShoulder.setOnClickListener(v -> openExercises("Chest and Shoulder"));
-        legs.setOnClickListener(v -> openExercises("Legs"));
-        customPlan.setOnClickListener(v -> openExercises("Custom Plan"));
-
+        fullBody.setOnClickListener(v -> openExercises("Full Body",day));
+        biceps.setOnClickListener(v -> openExercises("Biceps",day));
+        chestShoulder.setOnClickListener(v -> openExercises("Chest and Shoulder",day));
+        legs.setOnClickListener(v -> openExercises("Legs",day));
+        customPlan.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent= new Intent(WorkoutActivity.this, CustomPlanActivity.class);
+                intent.putExtra("USER_ID",userId);
+                startActivity(intent);
+            }
+        });
         // Optional: Bottom bar clicks
         btnHome.setOnClickListener(v -> { /* TODO: Home activity intent */ });
         btnWorkoutIcon.setOnClickListener(v -> { /* Stay in this activity */ });
@@ -67,9 +78,11 @@ public class WorkoutActivity extends AppCompatActivity {
     }
 
     // Helper function to start GenericListActivity with plan name for DB fetching
-    private void openExercises(String planName) {
+    private void openExercises(String planName,int day) {
+        day = ((day - 1) % 7) + 1;
         Intent i = new Intent(this, GenericListActivity.class);
         i.putExtra("TYPE", "EXERCISE");
+        i.putExtra("DAY",day);
         i.putExtra("PLAN_NAME", planName); // Pass plan name for dynamic DB fetch
         i.putExtra("USER_ID", userId);
         startActivity(i);

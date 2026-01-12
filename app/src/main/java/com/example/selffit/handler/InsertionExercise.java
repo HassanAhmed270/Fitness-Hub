@@ -6,6 +6,11 @@ import android.widget.Toast;
 import com.example.selffit.data.WorkoutPlan;
 import com.example.selffit.data.Exercise;
 
+import org.json.JSONObject;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 public class InsertionExercise {
 
     // Hardcoded exercises (all lowercase)
@@ -18,16 +23,58 @@ public class InsertionExercise {
             {"squats", 12, 120.0},
             {"calf raises", 15, 50.0},
             {"mountain climbers", 12, 180.0},
-            {"burpees", 10, 200.0}
+            {"burpees", 10, 200.0},
+            {"pushup", 12, 80.0},
+            {"benchpress", 10, 150.0},
+            {"dumbbell fly", 12, 120.0}
     };
 
-    // Hardcoded workout plans (all lowercase)
-    public static Object[][] workoutPlans = {
-            {"Full Body", "pushup,pullup,chinups,plank,burpees,squats,lunges,calf raises"},
-            {"Leg", "squats,lunges,hip thrusts,calf raises,lunges,squats,mountain climbers,burpees"},
-            {"Biceps", "chinups,pullup,chinups,pushup,pullup,chinups,pushup,pullup"},
-            {"Chest and Shoulder", "pushup,benchpress,pushup,dumbbell fly,pushup,benchpress,plank,burpees"}
+    // Hardcoded workout plans with day-wise exercises (as maps)
+    public static Map<String, String>[] workoutPlans = new Map[] {
+            new LinkedHashMap<String, String>() {{
+                put("Day1", "pushup,pullup,chinups");
+                put("Day2", "plank,burpees,squats");
+                put("Day3", "No Exercise for Today Rest Today");
+                put("Day4", "plank,burpees,squats");
+                put("Day5", "lunges,calf raises");
+                put("Day6", "No Exercise for Today Rest Today");
+                put("Day7", "plank,burpees,squats");
+            }},
+            new LinkedHashMap<String, String>() {{
+                put("Day1", "squats,lunges,hip thrusts");
+                put("Day2", "calf raises,lunges,squats");
+                put("Day3", "No Exercise for Today Rest Today");
+                put("Day4", "mountain climbers,burpees");
+                put("Day5", "calf raises,lunges,squats");
+                put("Day6", "No Exercise for Today Rest Today");
+                put("Day7", "mountain climbers,burpees");
+            }},
+            new LinkedHashMap<String, String>() {{
+                put("Day1", "chinups,pullup,chinups");
+                put("Day2", "pushup,pullup,chinups");
+                put("Day3", "No Exercise for Today Rest Today");
+                put("Day4", "pushup,pullup");
+                put("Day5", "chinups,pullup,chinups");
+                put("Day6", "No Exercise for Today Rest Today");
+                put("Day7", "pushup,pullup,chinups");
+            }},
+            new LinkedHashMap<String, String>() {{
+                put("Day1", "pushup,benchpress,pushup");
+                put("Day2", "dumbbell fly,pushup,benchpress");
+                put("Day3", "No Exercise for Today Rest Today");
+                put("Day4", "plank,burpees");
+                put("Day5", "dumbbell fly,pushup,benchpress");
+                put("Day6", "No Exercise for Today Rest Today");
+                put("Day7", "plank,burpees");
+            }}
+    };
 
+    // Corresponding plan names
+    public static String[] planNames = {
+            "Full Body",
+            "Leg",
+            "Biceps",
+            "Chest and Shoulder"
     };
 
     // Insert exercises into DB
@@ -56,12 +103,16 @@ public class InsertionExercise {
     public static void insertWorkoutPlans(Context context) {
         DbHandler db = new DbHandler(context);
 
-        for (Object[] plan : workoutPlans) {
-            String planName = (String) plan[0];
-            String exercises = (String) plan[1];
+        for (int i = 0; i < workoutPlans.length; i++) {
+            String planName = planNames[i];
+            Map<String, String> dayExercises = workoutPlans[i];
 
             try {
-                boolean success = db.insertWorkoutPlan(context, new WorkoutPlan(planName, exercises));
+                // Convert Map to JSON string
+                JSONObject json = new JSONObject(dayExercises);
+                String exercisesPerDayJson = json.toString();
+
+                boolean success = db.insertWorkoutPlan(context, new WorkoutPlan(planName, exercisesPerDayJson));
                 if (success) {
                     Toast.makeText(context, "Inserted plan: " + planName, Toast.LENGTH_SHORT).show();
                 } else {
@@ -69,6 +120,7 @@ public class InsertionExercise {
                 }
             } catch (Exception e) {
                 Toast.makeText(context, "Error inserting plan: " + planName, Toast.LENGTH_LONG).show();
+                e.printStackTrace();
             }
         }
     }

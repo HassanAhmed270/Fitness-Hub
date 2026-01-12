@@ -3,10 +3,14 @@ package com.example.selffit.data;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
+import android.util.Log;
+import android.widget.Toast;
 
 import com.example.selffit.handler.DbHandler;
 
 import java.util.ArrayList;
+import org.json.JSONObject;
+import org.json.JSONException;
 
 public class Exercise implements DisplayItem {
 
@@ -45,54 +49,70 @@ public class Exercise implements DisplayItem {
     /**
      * Fetch exercises for a given plan name from the database
      */
-    public static ArrayList<Exercise> getExerciseList(Context context, String planName) {
+
+    public static ArrayList<Exercise> getExerciseListForDay(Context context, String planName, int day) {
         ArrayList<Exercise> exerciseList = new ArrayList<>();
         DbHandler db = new DbHandler(context);
         SQLiteDatabase sqdb = db.getReadableDatabase();
 
+        Log.d("ExerciseDebug", "Fetching exercises for plan: " + planName + ", day: " + day);
+
         try {
-            String query = "SELECT Exercises FROM workout_plans WHERE PlanName = ?";
+            // 1. Fetch ExercisesPerDay JSON from DB
+            String query = "SELECT ExercisesPerDay FROM workout_plans WHERE PlanName = ?";
             Cursor cursor = sqdb.rawQuery(query, new String[]{planName});
 
             if (cursor.moveToFirst()) {
-                String exercisesStr = cursor.getString(0);
-                String[] exercisesArray = exercisesStr.split(",");
+                String exercisesJson = cursor.getString(0);
+                String dayKey = "Day" + 2;
 
-                for (String exerciseName : exercisesArray) {
-                    exerciseName = exerciseName.trim();
+                JSONObject obj = new JSONObject(exercisesJson);
 
-                    String exQuery =
-                            "SELECT exerciseName, reps, caloriesBurned FROM exercises WHERE exerciseName = ?";
-                    Cursor exCursor = sqdb.rawQuery(exQuery, new String[]{exerciseName});
+                if (obj.has(dayKey)) {
+                    String exercisesStr = obj.getString(dayKey).trim();
 
-                    if (exCursor.moveToFirst()) {
-                        String name = exCursor.getString(0);
-                        int reps = exCursor.getInt(1);
-                        double calories = exCursor.getDouble(2);
+                    if (exercisesStr.equalsIgnoreCase("No Exercise for Today Rest Today")) {
+                        // Show Toast for rest day
+                        Toast.makeText(context, "Rest day! No exercises scheduled today.", Toast.LENGTH_SHORT).show();
+                        Log.d("ExerciseDebug", "Rest day detected for Day " + day);
+                    } else {
+                        // Normal exercises
+                        String[] exercisesArray = exercisesStr.split(",");
+                        for (String exerciseName : exercisesArray) {
+                            exerciseName = exerciseName.trim();
 
-                        exerciseList.add(new Exercise(name, reps, calories));
+                            // Fetch exercise details from exercises table
+                            String exQuery = "SELECT exerciseName, reps, caloriesBurned FROM exercises WHERE exerciseName = ?";
+                            Cursor exCursor = sqdb.rawQuery(exQuery, new String[]{exerciseName});
+
+                            if (exCursor.moveToFirst()) {
+                                String name = exCursor.getString(0);
+                                int reps = exCursor.getInt(1);
+                                double calories = exCursor.getDouble(2);
+                                exerciseList.add(new Exercise(name, reps, calories));
+                                Log.d("ExerciseDebug", "Added exercise: " + name);
+                            } else {
+                                Log.d("ExerciseDebug", "No details found for exercise: " + exerciseName);
+                            }
+                            exCursor.close();
+                        }
                     }
-                    exCursor.close();
+                } else {
+                    Log.d("ExerciseDebug", "Day key not found in JSON: " + dayKey);
                 }
-            }
-            cursor.close();
 
+            } else {
+                Log.d("ExerciseDebug", "No plan found with name: " + planName);
+            }
+
+            cursor.close();
         } catch (Exception e) {
             e.printStackTrace();
-        }
-
-        if (exerciseList.isEmpty()) {
-            exerciseList.add(new Exercise("Chinups", 10, 50));
-            exerciseList.add(new Exercise("Hip Thrusts", 12, 60));
-            exerciseList.add(new Exercise("Plank", 1, 30));
-            exerciseList.add(new Exercise("Pullups", 8, 55));
-            exerciseList.add(new Exercise("Lunges", 15, 40));
-            exerciseList.add(new Exercise("Squats", 12, 45));
-            exerciseList.add(new Exercise("Calf Raises", 20, 25));
-            exerciseList.add(new Exercise("Mountain Climbers", 30, 35));
-            exerciseList.add(new Exercise("Burpees", 10, 70));
+            Log.e("ExerciseDebug", "Error fetching exercises: " + e.getMessage());
         }
 
         return exerciseList;
     }
+
+
 }

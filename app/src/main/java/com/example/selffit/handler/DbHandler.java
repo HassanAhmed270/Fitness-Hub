@@ -57,7 +57,7 @@ public class DbHandler extends SQLiteOpenHelper {
         String createWorkoutPlanTable = "CREATE TABLE IF NOT EXISTS workout_plans (" +
                 "PlanId INTEGER PRIMARY KEY AUTOINCREMENT, " +
                 "PlanName TEXT, " +
-                "Exercises TEXT" +   // comma-separated exercise names
+                "ExercisesPerDay TEXT" +     // JSON string {"Day1":"ex1,ex2","Day2":"ex3,ex4"}
                 ")";
         db.execSQL(createWorkoutPlanTable);
 
@@ -339,9 +339,13 @@ public class DbHandler extends SQLiteOpenHelper {
         SQLiteDatabase sqdb = this.getWritableDatabase();
         ContentValues values = new ContentValues();
 
-        // Put plan name and exercises string
+        // Put plan name
         values.put("PlanName", plan.getPlanName());
-        values.put("Exercises", plan.getExercises()); // comma-separated exercises string
+
+        // Put JSON string for exercises per day
+        // plan.getExercisesPerDay() should return something like:
+        // {"Day1":"Pushup,Squat","Day2":"Pullup,Plank"}
+        values.put("ExercisesPerDay", plan.getExercisesPerDay());
 
         try {
             long rowId = sqdb.insertOrThrow("workout_plans", null, values);
@@ -354,6 +358,7 @@ public class DbHandler extends SQLiteOpenHelper {
             return false;
         }
     }
+
     public boolean insertDiet(Context context, String dietName, String dietQuantity, double calories) {
         SQLiteDatabase sqdb = this.getWritableDatabase();
         ContentValues values = new ContentValues();

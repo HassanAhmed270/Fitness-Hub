@@ -108,7 +108,6 @@ public class BMIActivity extends AppCompatActivity {
 
                 String weightRecord = String.join(",", weightList);
                 db.updateUserWeight(userId, weightRecord);
-
             }
         });
 

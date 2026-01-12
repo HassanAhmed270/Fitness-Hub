@@ -3,7 +3,6 @@ package com.example.selffit.ui;
 import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Bundle;
-import android.os.CountDownTimer;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
 import android.view.View;
@@ -21,34 +20,50 @@ import com.example.selffit.R;
 import com.example.selffit.data.Exercise;
 import com.example.selffit.handler.DbHandler;
 
+import java.util.Calendar;
 import java.util.HashMap;
 import java.util.List;
 
 public class ExerciseDetailActivity extends AppCompatActivity {
 
+    // 🎥 Video
     private MediaPlayer mp;
     private SurfaceView surfaceView;
     private ImageView ivPlay;
+
+    // ⏱ UI
     private TextView tvExercise, tvDescription, tvTime, tvSet;
     private Button btnCompletion;
-    private CountDownTimer countDownTimer;
     private LinearLayout timerContainer;
 
-    private long restTimeInMillis = 15 * 1000; // 15 seconds rest
-    private long exerciseTimeInMillis = 15 * 1000; // 15 seconds for exercise timer display
+    // ⏱ Timer threading
+    private Thread timerThread;
+    private boolean isTimerRunning = false;
+    private android.os.Handler uiHandler;
 
+    // ⏱ Time
+    private final long restTimeInMillis = 15 * 1000;
+    private final long exerciseTimeInMillis = 15 * 1000;
+
+    // 📦 Data
     private String currentExerciseName;
     private int currentExerciseIndex = -1;
     private List<Exercise> exerciseList;
     private HashMap<String, String> exerciseDescriptions;
     private int totalCaloriesBurned = 0;
     private int userId;
+    Calendar calendar = Calendar.getInstance();
+    int day = calendar.get(Calendar.DAY_OF_MONTH); // gives numeric day of the month
+
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.exercise_display);
 
-        // --- Initialize views ---
+        // 🔹 Handler
+        uiHandler = new android.os.Handler(getMainLooper());
+
+        // 🔹 Views
         tvExercise = findViewById(R.id.tvExerciseName);
         tvDescription = findViewById(R.id.tvExerciseDescription);
         tvTime = findViewById(R.id.tvTimer);
@@ -59,7 +74,7 @@ public class ExerciseDetailActivity extends AppCompatActivity {
         timerContainer = findViewById(R.id.timerContainer);
         timerContainer.setVisibility(View.INVISIBLE);
 
-
+        // 🔹 User
         userId = getIntent().getIntExtra("USER_ID", -1);
         if (userId == -1) {
             Toast.makeText(this, "User not found", Toast.LENGTH_SHORT).show();
@@ -67,123 +82,106 @@ public class ExerciseDetailActivity extends AppCompatActivity {
             return;
         }
 
-        // --- Hardcoded descriptions (optional: can move to DB later) ---
+        // 🔹 Descriptions
         exerciseDescriptions = new HashMap<>();
-        exerciseDescriptions.put("chinups", "Strengthens back, biceps, and grip.");
-        exerciseDescriptions.put("hipthrusts", "Targets glutes and hamstrings for hip strength.");
-        exerciseDescriptions.put("plank", "Core stability and endurance exercise.");
-        exerciseDescriptions.put("pullups", "Builds back, shoulders, and arm strength.");
-        exerciseDescriptions.put("lunges", "Targets legs, glutes, and balance.");
-        exerciseDescriptions.put("squats", "Strengthens quadriceps, glutes, and core.");
-        exerciseDescriptions.put("calfraises", "Improves calf strength and ankle stability.");
-        exerciseDescriptions.put("mountainclimbers", "Full body cardio and core exercise.");
-        exerciseDescriptions.put("burpees", "High-intensity full body exercise for strength and cardio.");
+        exerciseDescriptions.put("chinups", "Strengthens back and arms.");
+        exerciseDescriptions.put("hipthrusts", "Targets glutes and hips.");
+        exerciseDescriptions.put("plank", "Improves core strength.");
+        exerciseDescriptions.put("pullups", "Builds upper body strength.");
+        exerciseDescriptions.put("lunges", "Strengthens legs and balance.");
+        exerciseDescriptions.put("squats", "Builds leg and core power.");
+        exerciseDescriptions.put("calfraises", "Improves calf muscles.");
+        exerciseDescriptions.put("mountainclimbers", "Cardio and core workout.");
+        exerciseDescriptions.put("burpees", "Full body high-intensity workout.");
 
-        // --- Fetch exercises from DB based on plan ---
+        // 🔹 Fetch exercises
         String planName = getIntent().getStringExtra("PLAN_NAME");
         if (planName != null) {
-            exerciseList = Exercise.getExerciseList(this, planName);
+            exerciseList = Exercise.getExerciseListForDay(this, planName,day);
         }
 
-        // --- Get specific exercise to start with ---
-        String exerciseName = getIntent().getStringExtra("exercise_name");
-        int sets = getIntent().getIntExtra("SETS", 3);
-
+        // 🔹 Start exercise
         if (exerciseList != null && !exerciseList.isEmpty()) {
-            if (exerciseName == null) {
-                // Default to first exercise if no exercise_name is provided
-                currentExerciseIndex = 0;
-                Exercise first = exerciseList.get(0);
-                currentExerciseName = first.getName();
-                setExercise(first.getName(), first.getRepsPerSet());
-            } else {
-                // Search for exercise in list
-                for (int i = 0; i < exerciseList.size(); i++) {
-                    if (exerciseList.get(i).getName().equalsIgnoreCase(exerciseName)) {
-                        currentExerciseIndex = i;
-                        break;
-                    }
-                }
-                // Fallback if not found
-                if (currentExerciseIndex == -1) currentExerciseIndex = 0;
-
-                Exercise current = exerciseList.get(currentExerciseIndex);
-                currentExerciseName = current.getName();
-                setExercise(current.getName(), current.getRepsPerSet());
-            }
-        } else {
-            Toast.makeText(this, "No exercises found for this plan!", Toast.LENGTH_SHORT).show();
+            currentExerciseIndex = 0;
+            Exercise first = exerciseList.get(0);
+            currentExerciseName = first.getName();
+            setExercise(first.getName(), first.getRepsPerSet());
         }
 
-        // --- SurfaceHolder callback ---
+        // 🔹 Surface callback
         surfaceView.getHolder().addCallback(new SurfaceHolder.Callback() {
-            @Override
-            public void surfaceCreated(@NonNull SurfaceHolder holder) { }
-
-            @Override
-            public void surfaceChanged(@NonNull SurfaceHolder holder, int format, int width, int height) { }
-
-            @Override
-            public void surfaceDestroyed(@NonNull SurfaceHolder holder) {
+            @Override public void surfaceCreated(@NonNull SurfaceHolder holder) {}
+            @Override public void surfaceChanged(@NonNull SurfaceHolder holder, int f, int w, int h) {}
+            @Override public void surfaceDestroyed(@NonNull SurfaceHolder holder) {
                 releaseVideo();
             }
         });
 
-        // --- Play button logic ---
+        // ▶ Play / Pause
         ivPlay.setOnClickListener(v -> {
             if (mp != null && mp.isPlaying()) {
                 mp.pause();
                 ivPlay.setImageResource(android.R.drawable.ic_media_play);
             } else {
-                if (mp == null && currentExerciseName != null) {
+                if (mp == null) {
                     initMediaPlayer(currentExerciseName, surfaceView.getHolder());
-                } else if (mp != null) {
+                } else {
                     mp.start();
                 }
                 ivPlay.setImageResource(android.R.drawable.ic_media_pause);
             }
         });
 
-        // --- Completed button logic ---
-        btnCompletion.setOnClickListener(v -> startRestAndNext());
+        // ✅ Complete button → background timer
+        btnCompletion.setOnClickListener(v -> startRestTimerInBackground());
     }
 
+    // 🔹 Set exercise UI
     private void setExercise(String name, int sets) {
         tvExercise.setText(name);
         tvSet.setText(sets + " Sets");
-        tvDescription.setText(
-                exerciseDescriptions.getOrDefault(name, "No description available.")
-        );
-
+        tvDescription.setText(exerciseDescriptions.getOrDefault(name, "No description"));
         tvTime.setText(formatTime(exerciseTimeInMillis));
         releaseVideo();
         ivPlay.setImageResource(android.R.drawable.ic_media_play);
         mp = null;
     }
 
-    private void startRestAndNext() {
+    // 🧵 BACKGROUND TIMER (MULTITHREADING)
+    private void startRestTimerInBackground() {
         Toast.makeText(this, "Resting for 15 seconds...", Toast.LENGTH_SHORT).show();
         timerContainer.setVisibility(View.VISIBLE);
-        countDownTimer = new CountDownTimer(restTimeInMillis, 1000) {
-            @Override
-            public void onTick(long millisUntilFinished) {
-                int seconds = (int) (millisUntilFinished / 1000);
-                tvTime.setText("Rest: " + seconds + "s");
+        isTimerRunning = true;
+
+        timerThread = new Thread(() -> {
+            long timeLeft = restTimeInMillis;
+
+            while (timeLeft > 0 && isTimerRunning) {
+                long finalTime = timeLeft;
+                uiHandler.post(() ->
+                        tvTime.setText("Rest: " + (finalTime / 1000) + "s")
+                );
+
+                try {
+                    Thread.sleep(1000);
+                } catch (InterruptedException ignored) {}
+
+                timeLeft -= 1000;
             }
 
-            @Override
-            public void onFinish() {
-                tvTime.setText(formatTime(exerciseTimeInMillis));
+            uiHandler.post(() -> {
                 timerContainer.setVisibility(View.INVISIBLE);
+                tvTime.setText(formatTime(exerciseTimeInMillis));
                 moveToNextExercise();
-            }
-        }.start();
+            });
+        });
+
+        timerThread.start();
     }
 
+    // 🔹 Move next
     private void moveToNextExercise() {
-        // 🔹 current exercise ki calories add karo
         addCaloriesOfCurrentExercise();
-        if (exerciseList == null || exerciseList.isEmpty()) return;
 
         if (currentExerciseIndex < exerciseList.size() - 1) {
             currentExerciseIndex++;
@@ -198,17 +196,18 @@ public class ExerciseDetailActivity extends AppCompatActivity {
         }
     }
 
-    private int getVideoResId(String exerciseName) {
-        String videoName = exerciseName.toLowerCase().replace(" ", "_");
-        return getResources().getIdentifier(videoName, "raw", getPackageName());
+    // 🎥 Video helpers
+    private int getVideoResId(String name) {
+        return getResources().getIdentifier(
+                name.toLowerCase().replace(" ", "_"),
+                "raw",
+                getPackageName()
+        );
     }
 
-    private void initMediaPlayer(String exerciseName, SurfaceHolder holder) {
-        int videoResId = getVideoResId(exerciseName);
-        if (videoResId == 0) {
-            Toast.makeText(this, "Video not found for " + exerciseName, Toast.LENGTH_SHORT).show();
-            return;
-        }
+    private void initMediaPlayer(String name, SurfaceHolder holder) {
+        int resId = getVideoResId(name);
+        if (resId == 0) return;
 
         releaseVideo();
         mp = new MediaPlayer();
@@ -216,13 +215,12 @@ public class ExerciseDetailActivity extends AppCompatActivity {
         mp.setLooping(true);
 
         try {
-            String path = "android.resource://" + getPackageName() + "/" + videoResId;
-            mp.setDataSource(this, Uri.parse(path));
+            mp.setDataSource(this,
+                    Uri.parse("android.resource://" + getPackageName() + "/" + resId));
             mp.setOnPreparedListener(MediaPlayer::start);
             mp.prepareAsync();
         } catch (Exception e) {
             e.printStackTrace();
-            Toast.makeText(this, "Failed to load video", Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -234,29 +232,27 @@ public class ExerciseDetailActivity extends AppCompatActivity {
         }
     }
 
+    // 🔹 Utils
     private String formatTime(long millis) {
-        int seconds = (int) (millis / 1000);
-        return "0:" + (seconds < 10 ? "0" + seconds : seconds);
+        int s = (int) (millis / 1000);
+        return "0:" + (s < 10 ? "0" + s : s);
     }
 
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        releaseVideo();
-        if (countDownTimer != null) countDownTimer.cancel();
-    }
     private void addCaloriesOfCurrentExercise() {
-        if (exerciseList == null || currentExerciseIndex < 0) return;
-
-        Exercise current = exerciseList.get(currentExerciseIndex);
-        int calories = (int) current.getCalories();
-        totalCaloriesBurned += calories;
+        if (exerciseList != null && currentExerciseIndex >= 0) {
+            totalCaloriesBurned += (int) exerciseList.get(currentExerciseIndex).getCalories();
+        }
     }
+
     private void saveTotalCaloriesToDb() {
         DbHandler db = new DbHandler(this);
         db.updateUserCalories(userId, totalCaloriesBurned);
     }
 
-
-
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        isTimerRunning = false;
+        releaseVideo();
+    }
 }

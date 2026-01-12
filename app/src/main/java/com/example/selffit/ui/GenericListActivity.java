@@ -39,19 +39,24 @@ public class GenericListActivity extends AppCompatActivity {
 
         if ("EXERCISE".equals(type)) {
             if (planName != null) {
-                List<Exercise> dbList = Exercise.getExerciseList(this, planName);
+                int dayFromIntent = getIntent().getIntExtra("DAY", 1);
+                int dayNumber = ((dayFromIntent - 1) % 7) + 1; // ensures 1-7 range
+
+                // Fetch exercises for this plan and day
+                List<Exercise> dbList = Exercise.getExerciseListForDay(this, planName, dayNumber);
+
                 if (!dbList.isEmpty()) {
                     items = dbList.toArray(new DisplayItem[0]);
-                } else {
-                    Toast.makeText(this, "No exercises found for this plan!", Toast.LENGTH_SHORT).show();
-//                    // fallback to static list if DB empty
-//                    items = Exercise.exerciseList;
+                } else { Toast.makeText(this, "No exercises found for this plan/day! Day: " + dayNumber,
+                        Toast.LENGTH_SHORT).show();
+                    // items = Exercise.exerciseList;
                 }
             } else {
-//                // fallback if planName is null
-//                items = Exercise.exerciseList;
+                // Optional: fallback if planName is null
+                // items = Exercise.exerciseList;
             }
-        } else if ("DIET".equals(type)) {
+        }
+        else if ("DIET".equals(type)) {
             if (planName != null) {
                 // Fetch from DB for the given diet plan
                 List<Diet> dbList = Diet.getDietList(this, planName);

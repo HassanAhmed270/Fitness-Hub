@@ -11,6 +11,7 @@ import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 
+import com.example.selffit.data.DietPlan;
 import com.example.selffit.data.Exercise;
 import com.example.selffit.data.User;
 import com.example.selffit.data.UserProgress;
@@ -75,7 +76,7 @@ public class DbHandler extends SQLiteOpenHelper {
         String createDietPlanTable = "CREATE TABLE IF NOT EXISTS diet_plans (" +
                 "PlanId INTEGER PRIMARY KEY AUTOINCREMENT, " +
                 "PlanName TEXT, " +
-                "Diets TEXT" +   // comma-separated diet names
+                "DietsPerDay TEXT" +   // JSON string {"Day1":"meal1,meal4","Day2":"meal2,meal5"}
                 ")";
         db.execSQL(createDietPlanTable);
 
@@ -102,7 +103,7 @@ public class DbHandler extends SQLiteOpenHelper {
     }
 
     // ------------------- User methods -------------------
-    public boolean addUser(Context context,User usr) {
+    public boolean addUser(Context context, User usr) {
         SQLiteDatabase sqdb = this.getWritableDatabase();
         ContentValues values = new ContentValues();
 
@@ -200,6 +201,7 @@ public class DbHandler extends SQLiteOpenHelper {
                 null, null, "Day ASC"
         );
     }
+
     // DbHandler.java
     public String getUserBmi(int userId) {
         SQLiteDatabase db = this.getReadableDatabase();
@@ -217,9 +219,10 @@ public class DbHandler extends SQLiteOpenHelper {
 
         return bmiRecord; // can be null if no record exists
     }
+
     public int getUserCalories(int userId) {
         SQLiteDatabase db = this.getReadableDatabase();
-        int caloriesMonth=0;
+        int caloriesMonth = 0;
 
         Cursor cursor = db.rawQuery(
                 "SELECT CaloriesBurnedPerMonth FROM user_progress WHERE UserId = ? ORDER BY Day DESC LIMIT 1",
@@ -227,7 +230,7 @@ public class DbHandler extends SQLiteOpenHelper {
         );
 
         if (cursor != null && cursor.moveToFirst()) {
-            caloriesMonth= cursor.getInt(cursor.getColumnIndexOrThrow("CaloriesBurnedPerMonth"));
+            caloriesMonth = cursor.getInt(cursor.getColumnIndexOrThrow("CaloriesBurnedPerMonth"));
             cursor.close();
         }
         return caloriesMonth; // can be null if no record exists
@@ -248,6 +251,7 @@ public class DbHandler extends SQLiteOpenHelper {
 
         return weightRecord; // can be null if no record exists
     }
+
     // DbHandler.java
     public void updateUserBmi(int userId, String newBmi) {
         SQLiteDatabase db = this.getWritableDatabase();
@@ -256,7 +260,7 @@ public class DbHandler extends SQLiteOpenHelper {
         String bmiRecord = getUserBmi(userId);
 
         // 3️⃣ Set new BMI as last
-        bmiRecord= String.valueOf(newBmi);
+        bmiRecord = String.valueOf(newBmi);
 
         // 5️⃣ Update database
         ContentValues cv = new ContentValues();
@@ -269,6 +273,7 @@ public class DbHandler extends SQLiteOpenHelper {
             db.insert("user_progress", null, cv);
         }
     }
+
     public void updateUserWeight(int userId, String newWeight) {
         SQLiteDatabase db = this.getWritableDatabase();
 
@@ -289,6 +294,7 @@ public class DbHandler extends SQLiteOpenHelper {
             db.insert("user_progress", null, cv);
         }
     }
+
     public void updateUserCalories(int userId, int calories) {
 
         SQLiteDatabase db = this.getWritableDatabase();
@@ -314,7 +320,6 @@ public class DbHandler extends SQLiteOpenHelper {
     }
 
 
-
     //---------------EXERCISE CASE----------------
     public boolean insertExercise(Context context, Exercise exer) {
         SQLiteDatabase sqdb = this.getWritableDatabase();
@@ -335,6 +340,7 @@ public class DbHandler extends SQLiteOpenHelper {
             return false;
         }
     }
+
     public boolean insertWorkoutPlan(Context context, WorkoutPlan plan) {
         SQLiteDatabase sqdb = this.getWritableDatabase();
         ContentValues values = new ContentValues();
@@ -378,12 +384,17 @@ public class DbHandler extends SQLiteOpenHelper {
             return false;
         }
     }
-    public boolean insertDietPlan(Context context, String planName, String diets) {
+    public boolean insertDietPlan(Context context, DietPlan plan) {
         SQLiteDatabase sqdb = this.getWritableDatabase();
         ContentValues values = new ContentValues();
 
-        values.put("PlanName", planName);
-        values.put("Diets", diets); // comma-separated diet names
+        // Put plan name
+        values.put("PlanName", plan.getPlanName());
+
+        // Put JSON string for diets per day
+        // plan.getDietsPerDay() should return something like:
+        // {"Day1":"Eggs,Oats","Day2":"Chicken,Rice"}
+        values.put("DietsPerDay", plan.getDietsPerDay());
 
         try {
             long rowId = sqdb.insertOrThrow("diet_plans", null, values);
@@ -391,14 +402,10 @@ public class DbHandler extends SQLiteOpenHelper {
             Log.d("DbHandler", "Inserted diet plan row id: " + rowId);
             return true;
         } catch (Exception e) {
-            Toast.makeText(context, "Diet plan insert failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+            Toast.makeText(context, "Insertion failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
             Log.d("DbHandler", "Diet plan insert failed: " + e.getMessage());
             return false;
         }
     }
-
-
-
-
 
 }

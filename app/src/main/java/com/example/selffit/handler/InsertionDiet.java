@@ -1,8 +1,15 @@
 package com.example.selffit.handler;
+
 import android.content.Context;
-import android.widget.Toast;
+import android.util.Log;
+
+import com.example.selffit.data.DietPlan;
+
+import org.json.JSONObject;
 
 public class InsertionDiet {
+
+    private static final String TAG = "InsertionDiet";
 
     // Hardcoded diets list
     public static Object[][] diets = {
@@ -14,17 +21,47 @@ public class InsertionDiet {
             {"Protein Shake", "1 scoop", 120.0},
             {"Greek Yogurt", "1 cup", 100.0},
             {"Quinoa", "1 cup", 120.0},
-            {"Nuts", "30g", 180.0}
+            {"Nuts", "30g", 180.0},
+            {"Fruit Salad", "1 bowl", 80.0},
+            {"Fish", "150g", 230.0},
+            {"Vegetables", "1 plate", 70.0}
     };
 
-    // Hardcoded diet plans using categories
+    // Hardcoded diet plans for 7 days/week
     public static Object[][] dietPlans = {
-            {"High_Protein", "Grilled Chicken,Protein Shake,Boiled Eggs,Greek Yogurt,Nuts"},
-            {"Balanced", "Oats,Brown Rice,Salad,Boiled Eggs,Quinoa"},
-            {"Mixed", "Oats,Grilled Chicken,Salad,Protein Shake,Nuts"}
+            {
+                    "High_Protein",
+                    "Day1:Breakfast:Oats,Boiled Eggs|Lunch:Grilled Chicken,Brown Rice|Dinner:Fish,Vegetables",
+                    "Day2:Breakfast:Protein Shake,Greek Yogurt|Lunch:Grilled Chicken,Quinoa|Dinner:Fish,Salad",
+                    "Day3:Breakfast:Oats,Boiled Eggs|Lunch:Grilled Chicken,Brown Rice|Dinner:Fish,Vegetables",
+                    "Day4:Breakfast:Protein Shake,Greek Yogurt|Lunch:Grilled Chicken,Quinoa|Dinner:Fish,Salad",
+                    "Day5:Breakfast:Oats,Boiled Eggs|Lunch:Grilled Chicken,Brown Rice|Dinner:Fish,Vegetables",
+                    "Day6:Breakfast:Protein Shake,Greek Yogurt|Lunch:Grilled Chicken,Quinoa|Dinner:Fish,Salad",
+                    "Day7:Breakfast:Oats,Boiled Eggs|Lunch:Grilled Chicken,Brown Rice|Dinner:Fish,Vegetables"
+            },
+            {
+                    "Balanced",
+                    "Day1:Breakfast:Oats,Greek Yogurt|Lunch:Brown Rice,Salad|Dinner:Fish,Vegetables",
+                    "Day2:Breakfast:Oats,Boiled Eggs|Lunch:Brown Rice,Quinoa|Dinner:Grilled Chicken,Salad",
+                    "Day3:Breakfast:Oats,Greek Yogurt|Lunch:Brown Rice,Salad|Dinner:Fish,Vegetables",
+                    "Day4:Breakfast:Oats,Boiled Eggs|Lunch:Brown Rice,Quinoa|Dinner:Grilled Chicken,Salad",
+                    "Day5:Breakfast:Oats,Greek Yogurt|Lunch:Brown Rice,Salad|Dinner:Fish,Vegetables",
+                    "Day6:Breakfast:Oats,Boiled Eggs|Lunch:Brown Rice,Quinoa|Dinner:Grilled Chicken,Salad",
+                    "Day7:Breakfast:Oats,Greek Yogurt|Lunch:Brown Rice,Salad|Dinner:Fish,Vegetables"
+            },
+            {
+                    "Mixed",
+                    "Day1:Breakfast:Oats,Nuts|Lunch:Grilled Chicken,Salad|Dinner:Protein Shake,Quinoa",
+                    "Day2:Breakfast:Greek Yogurt,Boiled Eggs|Lunch:Brown Rice,Grilled Chicken|Dinner:Fish,Vegetables",
+                    "Day3:Breakfast:Oats,Nuts|Lunch:Grilled Chicken,Salad|Dinner:Protein Shake,Quinoa",
+                    "Day4:Breakfast:Greek Yogurt,Boiled Eggs|Lunch:Brown Rice,Grilled Chicken|Dinner:Fish,Vegetables",
+                    "Day5:Breakfast:Oats,Nuts|Lunch:Grilled Chicken,Salad|Dinner:Protein Shake,Quinoa",
+                    "Day6:Breakfast:Greek Yogurt,Boiled Eggs|Lunch:Brown Rice,Grilled Chicken|Dinner:Fish,Vegetables",
+                    "Day7:Breakfast:Oats,Nuts|Lunch:Grilled Chicken,Salad|Dinner:Protein Shake,Quinoa"
+            }
     };
 
-    // Insert diets into DB
+    // ------------------ Insert diets into DB ------------------
     public static void insertDiets(Context context) {
         DbHandler db = new DbHandler(context);
 
@@ -35,34 +72,33 @@ public class InsertionDiet {
 
             try {
                 boolean success = db.insertDiet(context, name, quantity, calories);
-                if (success) {
-                    Toast.makeText(context, "Inserted diet: " + name, Toast.LENGTH_SHORT).show();
-                } else {
-                    Toast.makeText(context, "Failed to insert diet: " + name, Toast.LENGTH_LONG).show();
-                }
+                if (success) Log.d(TAG, "Inserted diet: " + name);
+                else Log.e(TAG, "Failed to insert diet: " + name);
             } catch (Exception e) {
-                Toast.makeText(context, "Error inserting diet: " + name, Toast.LENGTH_LONG).show();
+                Log.e(TAG, "Error inserting diet: " + name, e);
             }
         }
     }
 
-    // Insert diet plans into DB
+    // ------------------ Insert diet plans into DB ------------------
     public static void insertDietPlans(Context context) {
         DbHandler db = new DbHandler(context);
 
         for (Object[] plan : dietPlans) {
-            String planName = (String) plan[0]; // matches category
-            String diets = (String) plan[1];
+            String planName = (String) plan[0];
 
             try {
-                boolean success = db.insertDietPlan(context, planName, diets);
-                if (success) {
-                    Toast.makeText(context, "Inserted diet plan: " + planName, Toast.LENGTH_SHORT).show();
-                } else {
-                    Toast.makeText(context, "Failed to insert diet plan: " + planName, Toast.LENGTH_LONG).show();
-                }
+                JSONObject jsonDays = new JSONObject();
+                DietPlan dietPlan = new DietPlan();
+                dietPlan.setPlanName(planName);
+                dietPlan.setDietsPerDay(jsonDays.toString());
+
+                boolean success = db.insertDietPlan(context, dietPlan);
+                if (success) Log.d(TAG, "Inserted diet plan: " + planName);
+                else Log.e(TAG, "Failed to insert diet plan: " + planName);
+
             } catch (Exception e) {
-                Toast.makeText(context, "Error inserting diet plan: " + planName, Toast.LENGTH_LONG).show();
+                Log.e(TAG, "Error inserting diet plan: " + planName, e);
             }
         }
     }

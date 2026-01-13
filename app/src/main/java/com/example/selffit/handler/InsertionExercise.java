@@ -1,7 +1,7 @@
 package com.example.selffit.handler;
 
 import android.content.Context;
-import android.widget.Toast;
+import android.util.Log;
 
 import com.example.selffit.data.WorkoutPlan;
 import com.example.selffit.data.Exercise;
@@ -12,6 +12,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 public class InsertionExercise {
+
+    private static final String TAG = "InsertionExercise";
 
     // Hardcoded exercises (all lowercase)
     public static Object[][] exercises = {
@@ -29,8 +31,8 @@ public class InsertionExercise {
             {"dumbbell fly", 12, 120.0}
     };
 
-    // Hardcoded workout plans with day-wise exercises (as maps)
-    public static Map<String, String>[] workoutPlans = new Map[] {
+    // Hardcoded workout plans with day-wise exercises
+    public static Map<String, String>[] workoutPlans = new Map[]{
             new LinkedHashMap<String, String>() {{
                 put("Day1", "pushup,pullup,chinups");
                 put("Day2", "plank,burpees,squats");
@@ -64,7 +66,7 @@ public class InsertionExercise {
                 put("Day3", "No Exercise for Today Rest Today");
                 put("Day4", "plank,burpees");
                 put("Day5", "dumbbell fly,pushup,benchpress");
-                put("Day6", "No Exercise for Today Rest Today");
+                put("Day6", "plank,burpees");
                 put("Day7", "plank,burpees");
             }}
     };
@@ -88,13 +90,10 @@ public class InsertionExercise {
 
             try {
                 boolean success = db.insertExercise(context, new Exercise(name, reps, calories));
-                if (success) {
-                    Toast.makeText(context, "Inserted exercise: " + name, Toast.LENGTH_SHORT).show();
-                } else {
-                    Toast.makeText(context, "Failed to insert exercise: " + name, Toast.LENGTH_LONG).show();
-                }
+                if (success) Log.d(TAG, "Inserted exercise: " + name);
+                else Log.e(TAG, "Failed to insert exercise: " + name);
             } catch (Exception e) {
-                Toast.makeText(context, "Error inserting exercise: " + name, Toast.LENGTH_LONG).show();
+                Log.e(TAG, "Error inserting exercise: " + name, e);
             }
         }
     }
@@ -108,19 +107,15 @@ public class InsertionExercise {
             Map<String, String> dayExercises = workoutPlans[i];
 
             try {
-                // Convert Map to JSON string
                 JSONObject json = new JSONObject(dayExercises);
                 String exercisesPerDayJson = json.toString();
 
                 boolean success = db.insertWorkoutPlan(context, new WorkoutPlan(planName, exercisesPerDayJson));
-                if (success) {
-                    Toast.makeText(context, "Inserted plan: " + planName, Toast.LENGTH_SHORT).show();
-                } else {
-                    Toast.makeText(context, "Failed to insert plan: " + planName, Toast.LENGTH_LONG).show();
-                }
+                if (success) Log.d(TAG, "Inserted plan: " + planName);
+                else Log.e(TAG, "Failed to insert plan: " + planName);
+
             } catch (Exception e) {
-                Toast.makeText(context, "Error inserting plan: " + planName, Toast.LENGTH_LONG).show();
-                e.printStackTrace();
+                Log.e(TAG, "Error inserting plan: " + planName, e);
             }
         }
     }

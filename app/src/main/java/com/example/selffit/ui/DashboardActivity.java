@@ -2,10 +2,9 @@ package com.example.selffit.ui;
 
 import android.content.Intent;
 import android.database.Cursor;
-import android.graphics.Color;
 import android.os.Bundle;
-import android.view.View;
-import android.widget.ImageView;
+import android.os.Handler;
+import android.os.Looper;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -18,127 +17,185 @@ import com.example.selffit.handler.InsertionDiet;
 import com.example.selffit.handler.InsertionExercise;
 import com.example.selffit.handler.InsertionProgress;
 
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
 public class DashboardActivity extends AppCompatActivity {
 
-    TextView welcome;
-    LinearLayout workout, bmiChecker, diet, progress, motivation, fitQuiz;
+    private TextView welcome;
+    private LinearLayout workout, bmiChecker, diet, motivation, fitquiz,progress;
+    private Handler mainHandler;
+
+    private int userId;
+    private String username, weight;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.dashboard);
 
+        mainHandler = new Handler(Looper.getMainLooper());
+
         welcome = findViewById(R.id.welcome);
 
-        String username = getIntent().getStringExtra("USERNAME_KEY");
+        // -------------------------------
+        // Fetch intent data (as before)
+        // -------------------------------
+        username = getIntent().getStringExtra("USERNAME_KEY");
         if (username == null) username = "User";
 
-        int userId = getIntent().getIntExtra("USER_ID", -1);
+        userId = getIntent().getIntExtra("USER_ID", -1);
         if (userId == -1) {
             Toast.makeText(this, "User not found", Toast.LENGTH_SHORT).show();
             finish();
             return;
         }
 
-        String weight = getIntent().getStringExtra("WEIGHT");
-
+        weight = getIntent().getStringExtra("WEIGHT");
         welcome.setText("Welcome back " + username);
 
-        // Icons color
-        ImageView imageView = findViewById(R.id.calculate);
-        imageView.setColorFilter(Color.RED); // simple red color
-        ImageView imageView2 = findViewById(R.id.diet);
-        imageView2.setColorFilter(Color.BLUE); // simple red colo
-        ImageView imageView3 = findViewById(R.id.report);
-        imageView3.setColorFilter(Color.YELLOW); // simple red colo
-        ImageView imageView4 = findViewById(R.id.btnProgress);
-        imageView4.setColorFilter(Color.GREEN); // simple red colo
-        ImageView imageView5 = findViewById(R.id.btnProfile);
-        imageView5.setColorFilter(Color.GREEN); // simple red colo
-        ImageView imageView6 = findViewById(R.id.btnNutrient);
-        imageView6.setColorFilter(Color.GREEN); // simple red colo
-
-        // Navigation
+        // -------------------------------
+        // Setup buttons and intents
+        // -------------------------------
         workout = findViewById(R.id.btnWorkout);
-        workout.setOnClickListener(v ->{
-                Intent intent=new Intent(this, WorkoutActivity.class);
-                intent.putExtra("USER_ID", userId);
-                startActivity(intent);
-        });
-
         bmiChecker = findViewById(R.id.btnBMI);
-        bmiChecker.setOnClickListener(v -> {
-            Intent intent = new Intent(this, BMIActivity.class);
-            intent.putExtra("USER_ID", userId);
-            startActivity(intent);
-        });
-
         diet = findViewById(R.id.btnDiet);
-        diet.setOnClickListener(v ->
-                startActivity(new Intent(this, DietActivity.class)));
-
+        motivation = findViewById(R.id.btnMotivation);
+        fitquiz = findViewById(R.id.btnFitQuiz);
         progress = findViewById(R.id.btnReport);
-        progress.setOnClickListener(v -> {
-            Intent intent = new Intent(this, ProgressActivity.class);
-            intent.putExtra("USER_ID", userId);
-            startActivity(intent);
+
+        workout.setOnClickListener(v -> {
+            Intent i = new Intent(DashboardActivity.this, WorkoutActivity.class);
+            i.putExtra("USER_ID", userId);
+            startActivity(i);
         });
 
-        motivation = findViewById(R.id.btnMotivation);
-        motivation.setOnClickListener(v ->
-                startActivity(new Intent(this, MotivationActivity.class)));
+        bmiChecker.setOnClickListener(v -> {
+            Intent i = new Intent(DashboardActivity.this, BMIActivity.class);
+            i.putExtra("USER_ID", userId);
+            startActivity(i);
+        });
 
-        fitQuiz = findViewById(R.id.btnFitQuiz);
-        fitQuiz.setOnClickListener(v ->
-                startActivity(new Intent(this, FitQuizActivity.class)));
+        diet.setOnClickListener(v -> {
+            Intent i = new Intent(DashboardActivity.this, DietActivity.class);
+            i.putExtra("USER_ID", userId);
+            startActivity(i);
+        });
+        motivation.setOnClickListener(v -> {
+            Intent i = new Intent(DashboardActivity.this, MotivationActivity.class);
+            i.putExtra("USER_ID", userId);
+            startActivity(i);
+        });
+        fitquiz.setOnClickListener(v -> {
+            Intent i = new Intent(DashboardActivity.this, FitQuizActivity.class);
+            i.putExtra("USER_ID", userId);
+            startActivity(i);
+        });
 
+        progress.setOnClickListener(v -> {
+            Intent i = new Intent(DashboardActivity.this, ProgressActivity.class);
+            i.putExtra("USER_ID", userId);
+            startActivity(i);
+        });
+
+        // Disable buttons until DB is ready
+        setButtonsEnabled(false);
+
+        // -------------------------------
+        initDatabase();
+    }
+
+    // -----------------------------
+    // Enable/disable buttons
+    // -----------------------------
+    private void setButtonsEnabled(boolean enabled) {
+        if (workout != null) workout.setEnabled(enabled);
+        if (bmiChecker != null) bmiChecker.setEnabled(enabled);
+        if (diet != null) diet.setEnabled(enabled);
+        if (progress != null) progress.setEnabled(enabled);
+        if (motivation != null) motivation.setEnabled(enabled);
+        if (fitquiz != null) fitquiz.setEnabled(enabled);
+    }
+
+    // -----------------------------
+    // Initialize DB safely
+    // -----------------------------
+    private void initDatabase() {
         DbHandler db = new DbHandler(this);
 
-        // ------------------ DIET CHECK ------------------
-        boolean isDietEmpty = true;
-        Cursor cursorDiet = db.getReadableDatabase()
-                .rawQuery("SELECT COUNT(*) FROM diet_plans", null);
+        CountDownLatch latch = new CountDownLatch(2);
+        ExecutorService executor = Executors.newFixedThreadPool(2);
 
-        if (cursorDiet.moveToFirst() && cursorDiet.getInt(0) > 0) {
-            isDietEmpty = false;
-        }
-        cursorDiet.close();
+        // Diet Init
+        executor.execute(() -> {
+            try {
+                synchronized (db) {
+                    Cursor cursor = db.getReadableDatabase()
+                            .rawQuery("SELECT COUNT(*) FROM diet_plans", null);
+                    boolean empty = !(cursor.moveToFirst() && cursor.getInt(0) > 0);
+                    cursor.close();
 
-        if (isDietEmpty) {
-            InsertionDiet.insertDiets(this);
-            InsertionDiet.insertDietPlans(this);
-        }
+                    if (empty) {
+                        InsertionDiet.insertDiets(this);
+                        InsertionDiet.insertDietPlans(this);
+                    }
+                }
+            } finally {
+                latch.countDown();
+            }
+        });
 
-        // ------------------ EXERCISES CHECK ------------------
-        boolean exercisesEmpty = true;
-        Cursor cursorEx = db.getReadableDatabase()
-                .rawQuery("SELECT COUNT(*) FROM exercises", null);
+        // Exercise & Workout Init
+        executor.execute(() -> {
+            try {
+                synchronized (db) {
+                    Cursor cursor = db.getReadableDatabase()
+                            .rawQuery("SELECT COUNT(*) FROM exercises", null);
+                    boolean empty = !(cursor.moveToFirst() && cursor.getInt(0) > 0);
+                    cursor.close();
 
-        if (cursorEx.moveToFirst() && cursorEx.getInt(0) > 0) {
-            exercisesEmpty = false;
-        }
-        cursorEx.close();
+                    if (empty) {
+                        InsertionExercise.insertExercises(this);
+                        InsertionExercise.insertWorkoutPlans(this);
+                    }
+                }
+            } finally {
+                latch.countDown();
+            }
+        });
 
-        if (exercisesEmpty) {
-            InsertionExercise.insertExercises(this);
-            InsertionExercise.insertWorkoutPlans(this);
-        }
+        // Wait for Diet + Exercise to finish, then insert user progress
+        executor.execute(() -> {
+            try {
+                latch.await();
 
-        // ------------------ USER PROGRESS CHECK ------------------
-        boolean userProgressEmpty = true;
-        Cursor cursorPr = db.getReadableDatabase().rawQuery(
-                "SELECT COUNT(*) FROM user_progress WHERE UserId = ?",
-                new String[]{String.valueOf(userId)}
-        );
+                Cursor cursorPr = db.getReadableDatabase()
+                        .rawQuery("SELECT COUNT(*) FROM user_progress WHERE UserId = ?",
+                                new String[]{String.valueOf(userId)});
+                boolean progressEmpty = !(cursorPr.moveToFirst() && cursorPr.getInt(0) > 0);
+                cursorPr.close();
 
-        if (cursorPr.moveToFirst() && cursorPr.getInt(0) > 0) {
-            userProgressEmpty = false;
-        }
-        cursorPr.close();
+                if (progressEmpty) {
+                    InsertionProgress progressInit = new InsertionProgress(this);
+                    progressInit.initProgressIfNotExists(userId, weight);
+                }
 
-        if (userProgressEmpty) {
-            InsertionProgress progressInit = new InsertionProgress(this);
-            progressInit.initProgressIfNotExists(userId, weight);
-        }
+                // Update UI safely
+                mainHandler.post(() -> {
+                    if (!isFinishing()) {
+                        setButtonsEnabled(true);
+                        Toast.makeText(DashboardActivity.this,
+                                "All data ready!",
+                                Toast.LENGTH_SHORT).show();
+                    }
+                });
+
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            } finally {
+                executor.shutdown();
+            }
+        });
     }
 }

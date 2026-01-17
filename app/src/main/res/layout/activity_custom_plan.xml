@@ -1,84 +1,259 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="16dp">
+    android:fitsSystemWindows="true"
+    android:background="@color/black">
 
-    <LinearLayout
-        android:orientation="vertical"
+    <!-- SCROLLABLE CONTENT ABOVE NAVIGATION -->
+    <ScrollView
+        android:id="@+id/scrollView"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
-
-        <!-- Plan Name Input -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Plan Name"
-            android:textStyle="bold"/>
-        <EditText
-            android:id="@+id/etPlanName"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Enter plan name"/>
-
-        <!-- Goal Input -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Goal (e.g., Weight Loss, Strength)"
-            android:textStyle="bold"
-            android:layout_marginTop="12dp"/>
-        <EditText
-            android:id="@+id/etGoal"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Enter your goal"/>
-
-        <!-- Days per week Input -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Days per week"
-            android:textStyle="bold"
-            android:layout_marginTop="12dp"/>
-        <EditText
-            android:id="@+id/etDays"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Enter number of days (max 7)"
-            android:inputType="number"/>
-
-        <!-- Exercises Selection -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Select Exercises (Max 5)"
-            android:textStyle="bold"
-            android:layout_marginTop="12dp"/>
+        android:layout_height="match_parent"
+        android:layout_above="@+id/bottomBar"
+        android:background="@drawable/dailyworkout"
+        android:padding="16dp"
+        android:fillViewport="true">
 
         <LinearLayout
-            android:id="@+id/exercisesContainer"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingTop="4dp">
-            <!-- Checkboxes will be added dynamically -->
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <!-- ================= WELCOME TITLE ================= -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="241dp"
+                android:background="@drawable/bo"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:id="@+id/welcome"
+                    android:layout_width="wrap_content"
+                    android:layout_height="67dp"
+                    android:gravity="center_vertical"
+                    android:text="Your Fitness Hub"
+                    android:textColor="#FFFFFF"
+                    android:textSize="24sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvWelcomeBack"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Welcome Back, Hassan!"
+                    android:textColor="#FFFFFF"
+                    android:textSize="16sp" />
+            </LinearLayout>
+
+            <!-- ================= GOAL INPUT ================= -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Goal (e.g., Weight Loss, Strength)"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:textColor="#FFFFFF"/>
+
+            <EditText
+                android:id="@+id/etGoal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Enter your goal"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#BBBBBB"
+                android:background="@drawable/crystal_black_bg"
+                android:padding="12dp"/>
+
+            <!-- ================= DAYS PER WEEK ================= -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Days per week"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:textColor="#FFFFFF"/>
+
+            <EditText
+                android:id="@+id/etDays"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Enter number of days (max 7)"
+                android:inputType="number"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#BBBBBB"
+                android:background="@drawable/crystal_black_bg"
+                android:padding="12dp"/>
+
+            <!-- ================= EXERCISES SELECTION ================= -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Select Exercises (Max 5)"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:textColor="#FFFFFF"/>
+
+            <LinearLayout
+                android:id="@+id/exercisesContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingTop="4dp">
+                <!-- Checkboxes will be added dynamically -->
+            </LinearLayout>
+
+            <!-- ================= BUTTONS ================= -->
+            <Button
+                android:id="@+id/btnSavePlan"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Save Plan"
+                android:layout_marginTop="20dp"
+                android:backgroundTint="#4CAF50"
+                android:textColor="#FFFFFF"
+                android:padding="12dp"/>
+
+            <Button
+                android:id="@+id/btnOpen"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Open My Plan"
+                android:layout_marginTop="16dp"
+                android:backgroundTint="#4CAF50"
+                android:textColor="#FFFFFF"
+                android:padding="12dp"/>
         </LinearLayout>
+    </ScrollView>
 
-        <!-- Save Plan Button -->
-        <Button
-            android:id="@+id/btnSavePlan"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Save Plan"
-            android:layout_marginTop="20dp"/>
+    <!-- ================= FIXED BOTTOM NAVIGATION ================= -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/bottomBar"
+        android:layout_width="match_parent"
+        android:layout_height="70dp"
+        android:layout_alignParentBottom="true"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginBottom="8dp"
+        app:cardBackgroundColor="@color/black"
+        app:cardCornerRadius="20dp">
 
-        <!-- Save Plan Button -->
-        <Button
-            android:id="@+id/btnOpen"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Open My Plan"
-            android:layout_marginTop="20dp"/>
-    </LinearLayout>
-</ScrollView>
+            android:layout_height="match_parent"
+            android:orientation="horizontal"
+            android:weightSum="4"
+            android:gravity="center_vertical">
+
+            <!-- Home Button -->
+            <LinearLayout
+                android:id="@+id/btnHome"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:clickable="true"
+                android:focusable="true">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="🏠"
+                    android:textSize="24sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Home"
+                    android:textColor="#888888"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <!-- Workout Button -->
+            <LinearLayout
+                android:id="@+id/btnWorkoutIcon"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:clickable="true"
+                android:focusable="true">
+
+                <ImageView
+                    android:layout_width="62dp"
+                    android:layout_height="38dp"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/dailyworkout" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Workout"
+                    android:textColor="#888888"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <!-- Progress Button -->
+            <LinearLayout
+                android:id="@+id/btnProgress"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:clickable="true"
+                android:focusable="true">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="📊"
+                    android:textSize="24sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Progress"
+                    android:textColor="#888888"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <!-- Profile Button -->
+            <LinearLayout
+                android:id="@+id/btnProfile"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:clickable="true"
+                android:focusable="true">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="👤"
+                    android:textSize="24sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Profile"
+                    android:textColor="#888888"
+                    android:textSize="11sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+</RelativeLayout>

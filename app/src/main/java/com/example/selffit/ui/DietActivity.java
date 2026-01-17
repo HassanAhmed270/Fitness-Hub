@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
+import android.widget.LinearLayout;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -18,6 +19,8 @@ public class DietActivity extends AppCompatActivity {
     Calendar calendar = Calendar.getInstance();
     int day = Calendar.getInstance().get(Calendar.DAY_OF_MONTH);
     private int userId;
+
+    LinearLayout home, btnWorkoutIcon,btnProgress, btnProfile;
     // ensures day is 1,2,...7
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -30,14 +33,11 @@ public class DietActivity extends AppCompatActivity {
             return;
         }
 
-        // Bottom bar icons
-        ImageButton btnProgress = findViewById(R.id.btnProgress);
-        ImageButton btnProfile = findViewById(R.id.btnProfile);
-        ImageButton btnNutrient = findViewById(R.id.btnNutrient);
 
-        btnProgress.setColorFilter(Color.GREEN);
-        btnProfile.setColorFilter(Color.GREEN);
-        btnNutrient.setColorFilter(Color.GREEN);
+        home = findViewById(R.id.btnHome);
+        btnWorkoutIcon = findViewById(R.id.btnWorkoutIcon);
+        btnProgress = findViewById(R.id.btnProgress);
+        btnProfile = findViewById(R.id.btnProfile);
 
         // Diet Cards
         FrameLayout cardHighProtein = findViewById(R.id.cardHighProtein);
@@ -52,6 +52,23 @@ public class DietActivity extends AppCompatActivity {
 
         cardMixed.setOnClickListener(v ->
                 openDietList("Mixed",day));
+        home.setOnClickListener(v -> Toast.makeText(this, "Already on Home", Toast.LENGTH_SHORT).show());
+
+        btnWorkoutIcon.setOnClickListener(v -> {
+            Intent i = new Intent(this, WorkoutActivity.class);
+            i.putExtra("USER_ID", userId);
+            startActivity(i);
+        });
+
+        btnProgress.setOnClickListener(v -> {
+            Intent i = new Intent(this, ProgressActivity.class);
+            i.putExtra("USER_ID", userId);
+            startActivity(i);
+        });
+
+        btnProfile.setOnClickListener(v -> {
+            Toast.makeText(this, "Profile coming soon!", Toast.LENGTH_SHORT).show();
+        });
     }
 
     private void openDietList(String planName,int day) {

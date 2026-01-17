@@ -24,7 +24,7 @@ import java.util.Map;
 
 public class CustomPlanActivity extends AppCompatActivity {
 
-    private EditText etPlanName, etGoal, etDays;
+    private EditText etGoal, etDays;
     private LinearLayout exercisesContainer;
     private Button btnSavePlan,myplan;
     private int userId;
@@ -46,7 +46,6 @@ public class CustomPlanActivity extends AppCompatActivity {
             finish();
             return;
         }
-        etPlanName = findViewById(R.id.etPlanName);
         etGoal = findViewById(R.id.etGoal);
         etDays = findViewById(R.id.etDays);
         exercisesContainer = findViewById(R.id.exercisesContainer);
@@ -78,7 +77,7 @@ public class CustomPlanActivity extends AppCompatActivity {
     }
 
     private void saveCustomPlan() {
-        String planName = etPlanName.getText().toString().trim();
+        String planName = "My Plan";
         String goal = etGoal.getText().toString().trim();
         String daysStr = etDays.getText().toString().trim();
 
@@ -120,16 +119,43 @@ public class CustomPlanActivity extends AppCompatActivity {
             int restDays = 7 - days;
             int dayCount = 1;
 
-            // Assign selected exercises to workout days
-            for (int i = 0; i < days; i++) {
-                dayExercises.put("Day" + dayCount, String.join(",", selectedExercises));
-                dayCount++;
+// Case 1: If user enters 7 days → no rest
+            if (days == 7) {
+                for (int i = 0; i < days; i++) {
+                    dayExercises.put(
+                            "Day" + dayCount,
+                            getRotatedExercises(selectedExercises, dayCount - 1)
+                    );
+                    dayCount++;
+                }
             }
-            // Assign rest days
-            for (int i = 0; i < restDays; i++) {
+// Case 2: Any other number of days
+            else {
+                int remainingDays = days;
+
+                // First 3 workout days
+                int firstWorkout = Math.min(3, remainingDays);
+                for (int i = 0; i < firstWorkout; i++) {
+                    dayExercises.put("Day" + dayCount, String.join(",", selectedExercises));
+                    dayCount++;
+                }
+                remainingDays -= firstWorkout;
+
+                // First rest day
                 dayExercises.put("Day" + dayCount, "Rest Day");
                 dayCount++;
+
+                // Remaining workout days
+                for (int i = 0; i < remainingDays; i++) {
+                    dayExercises.put("Day" + dayCount, String.join(",", selectedExercises));
+                    dayCount++;
+                }
+
+                // Final rest day
+                dayExercises.put("Day" + dayCount, "Rest Day");
             }
+
+
 
             JSONObject json = new JSONObject(dayExercises);
             String exercisesJson = json.toString();
@@ -144,4 +170,14 @@ public class CustomPlanActivity extends AppCompatActivity {
             Toast.makeText(this, "Error saving plan", Toast.LENGTH_SHORT).show();
         }
     }
+    private String getRotatedExercises(List<String> exercises, int dayIndex) {
+        List<String> rotated = new ArrayList<>();
+
+        int size = exercises.size();
+        for (int i = 0; i < size; i++) {
+            rotated.add(exercises.get((i + dayIndex) % size));
+        }
+        return String.join(",", rotated);
+    }
+
 }

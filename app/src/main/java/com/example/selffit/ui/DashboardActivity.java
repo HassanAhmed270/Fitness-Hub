@@ -2,9 +2,12 @@ package com.example.selffit.ui;
 
 import android.content.Intent;
 import android.database.Cursor;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -23,9 +26,12 @@ import java.util.concurrent.Executors;
 
 public class DashboardActivity extends AppCompatActivity {
 
-    private TextView welcome;
-    private LinearLayout workout, bmiChecker, diet, motivation, fitquiz,progress;
+    private LinearLayout workout, bmiChecker, diet, motivation, fitquiz,progress,
+            home, btnWorkoutIcon,btnProgress, btnProfile;
     private Handler mainHandler;
+    // Get reference to the new TextView
+    private TextView tvWelcomeBack ;
+
 
     private int userId;
     private String username, weight;
@@ -36,12 +42,13 @@ public class DashboardActivity extends AppCompatActivity {
         setContentView(R.layout.dashboard);
 
         mainHandler = new Handler(Looper.getMainLooper());
-
-        welcome = findViewById(R.id.welcome);
-
         // -------------------------------
         // Fetch intent data (as before)
         // -------------------------------
+        // Safely find the TextView
+        tvWelcomeBack = findViewById(R.id.tvWelcomeBack);
+
+// Fetch intent data
         username = getIntent().getStringExtra("USERNAME_KEY");
         if (username == null) username = "User";
 
@@ -51,9 +58,10 @@ public class DashboardActivity extends AppCompatActivity {
             finish();
             return;
         }
+        tvWelcomeBack.setText("Welcome back, " + username + "!");
+
 
         weight = getIntent().getStringExtra("WEIGHT");
-        welcome.setText("Welcome back " + username);
 
         // -------------------------------
         // Setup buttons and intents
@@ -61,9 +69,22 @@ public class DashboardActivity extends AppCompatActivity {
         workout = findViewById(R.id.btnWorkout);
         bmiChecker = findViewById(R.id.btnBMI);
         diet = findViewById(R.id.btnDiet);
-        motivation = findViewById(R.id.btnMotivation);
+        motivation = findViewById(R.id.btnMotivate);
         fitquiz = findViewById(R.id.btnFitQuiz);
         progress = findViewById(R.id.btnReport);
+        home = findViewById(R.id.btnHome);
+        btnWorkoutIcon = findViewById(R.id.btnWorkoutIcon);
+        btnProgress = findViewById(R.id.btnProgress);
+        btnProfile = findViewById(R.id.btnProfile);
+
+        // Bottom bar icons
+        ImageView btnStatus = findViewById(R.id.btnStatus);
+        ImageView btnDietPlan = findViewById(R.id.btnDietPlan);
+        ImageView btnMotivation = findViewById(R.id.btnMotivation);
+
+        btnStatus.setColorFilter(Color.GREEN);
+        btnDietPlan.setColorFilter(Color.GREEN);
+        btnMotivation.setColorFilter(Color.GREEN);
 
         workout.setOnClickListener(v -> {
             Intent i = new Intent(DashboardActivity.this, WorkoutActivity.class);
@@ -98,6 +119,25 @@ public class DashboardActivity extends AppCompatActivity {
             i.putExtra("USER_ID", userId);
             startActivity(i);
         });
+
+        home.setOnClickListener(v -> Toast.makeText(this, "Already on Home", Toast.LENGTH_SHORT).show());
+
+        btnWorkoutIcon.setOnClickListener(v -> {
+            Intent i = new Intent(DashboardActivity.this, WorkoutActivity.class);
+            i.putExtra("USER_ID", userId);
+            startActivity(i);
+        });
+
+        btnProgress.setOnClickListener(v -> {
+            Intent i = new Intent(DashboardActivity.this, ProgressActivity.class);
+            i.putExtra("USER_ID", userId);
+            startActivity(i);
+        });
+
+        btnProfile.setOnClickListener(v -> {
+            Toast.makeText(this, "Profile coming soon!", Toast.LENGTH_SHORT).show();
+        });
+
 
         // Disable buttons until DB is ready
         setButtonsEnabled(false);

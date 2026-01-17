@@ -1,8 +1,9 @@
 package com.example.selffit.ui;
 
+import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
-import android.widget.ImageButton;
+import android.util.Log;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -15,7 +16,7 @@ import java.util.Calendar;
 
 public class FitQuizActivity extends AppCompatActivity {
 
-    // ====== Dataset: 30 Questions & Options ======
+    // ====== 30 Questions ======
     private String[] questions = new String[]{
             "How many minutes of moderate exercise are recommended per day?",
             "What is the best time to workout?",
@@ -49,6 +50,7 @@ public class FitQuizActivity extends AppCompatActivity {
             "Which exercise improves balance?"
     };
 
+    // ====== Options ======
     private String[][] options = new String[][]{
             {"30 min", "60 min", "90 min"},
             {"Morning", "Afternoon", "Night"},
@@ -82,18 +84,19 @@ public class FitQuizActivity extends AppCompatActivity {
             {"Yoga", "Squats", "Push-ups"}
     };
 
+    // ====== Correct answer indexes (0=A,1=B,2=C) ======
     private int[] correctAnswers = new int[]{
             0, 0, 0, 1, 0, 1, 0, 1, 0, 0,
             0, 0, 0, 0, 1, 0, 1, 0, 0, 0,
             0, 1, 0, 0, 0, 0, 1, 0, 0, 0
     };
 
-    private int score = 0;
+    private int score = 0, userId = -1;
     private boolean attemptedToday = false;
 
-    // UI Elements
+    // ===== UI Elements =====
     private TextView tvQuestion, tvDayNumber, tvCorrect, tvIncorrect, tvAccuracy;
-    private LinearLayout optionA, optionB, optionC;
+    private LinearLayout optionA, optionB, optionC, btnHome, btnWorkoutIcon, btnProgress, btnProfile;
     private TextView optionAText, optionBText, optionCText;
 
     @Override
@@ -101,98 +104,93 @@ public class FitQuizActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.fit_quiz);
 
-        // ===== Bottom Bar Color =====
-        LinearLayout bottomBar = findViewById(R.id.bottomBar);
-        bottomBar.setBackgroundColor(Color.parseColor("#151515"));
+        // ===== USER_ID Safety Check =====
+        userId = getIntent().getIntExtra("USER_ID", -1);
+        if(userId == -1){
+            Toast.makeText(this,"Invalid User ID!", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
 
-        // ===== Header Buttons =====
-        ImageButton btnProgress = findViewById(R.id.btnProgress);
-        ImageButton btnProfile = findViewById(R.id.btnProfile);
-        ImageButton btnNutrient = findViewById(R.id.btnNutrient);
-        btnProgress.setColorFilter(Color.GREEN);
-        btnProfile.setColorFilter(Color.GREEN);
-        btnNutrient.setColorFilter(Color.GREEN);
-
-        // ===== Quiz TextViews =====
+        // ===== Find Views =====
         tvQuestion = findViewById(R.id.tvQuestion);
         tvDayNumber = findViewById(R.id.tvDayNumber);
         tvCorrect = findViewById(R.id.tvCorrect);
         tvIncorrect = findViewById(R.id.tvIncorrect);
         tvAccuracy = findViewById(R.id.tvAccuracy);
 
-        // ===== Options =====
         optionA = findViewById(R.id.optionA);
         optionB = findViewById(R.id.optionB);
         optionC = findViewById(R.id.optionC);
-
         optionAText = findViewById(R.id.optionAText);
         optionBText = findViewById(R.id.optionBText);
         optionCText = findViewById(R.id.optionCText);
+
+        btnHome = findViewById(R.id.btnHome);
+        btnWorkoutIcon = findViewById(R.id.btnWorkoutIcon);
+        btnProgress = findViewById(R.id.btnProgress);
+        btnProfile = findViewById(R.id.btnProfile);
+
+        // Null check
+        if(optionA==null || optionB==null || optionC==null){
+            Log.e("FitQuizActivity","Option layout is null!");
+            finish();
+            return;
+        }
 
         // ===== Day Number =====
         int dayOfMonth = Calendar.getInstance().get(Calendar.DAY_OF_MONTH);
         tvDayNumber.setText("Day " + dayOfMonth + " of 30");
 
-        // ===== Prevent Re-attempt =====
-        attemptedToday = checkIfAttemptedFromDB(dayOfMonth);
-        if (attemptedToday) {
-            disableOptions();
-            Toast.makeText(this, "You have already attempted today's quiz!", Toast.LENGTH_LONG).show();
-            return;
-        }
-
-        // ===== Set Question and Options =====
-        int questionIndex = (dayOfMonth - 1) % questions.length;
+        // ===== Load Quiz =====
+        int questionIndex = (dayOfMonth-1) % questions.length;
         tvQuestion.setText(questions[questionIndex]);
         optionAText.setText(options[questionIndex][0]);
         optionBText.setText(options[questionIndex][1]);
         optionCText.setText(options[questionIndex][2]);
 
+        // ===== Option Click Listener =====
         LinearLayout.OnClickListener listener = v -> {
-            if (attemptedToday) return;
+            if(attemptedToday) return;
 
-            int selected = -1;
-            if (v.getId() == R.id.optionA) selected = 0;
-            else if (v.getId() == R.id.optionB) selected = 1;
-            else if (v.getId() == R.id.optionC) selected = 2;
+            int selected=-1;
+            if(v.getId() == R.id.optionA) selected=0;
+            else if(v.getId() == R.id.optionB) selected=1;
+            else if(v.getId() == R.id.optionC) selected=2;
 
-            if (selected == correctAnswers[questionIndex]) {
-                v.setBackgroundColor(Color.parseColor("#7CFFB2")); // Green
+            if(selected == correctAnswers[questionIndex]){
+                v.setBackgroundColor(Color.parseColor("#7CFFB2"));
                 score++;
-                Toast.makeText(this, "Correct! Score: " + score, Toast.LENGTH_SHORT).show();
-            } else {
-                v.setBackgroundColor(Color.parseColor("#FF6B6B")); // Red
-                Toast.makeText(this, "Incorrect!", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this,"Correct! Score: "+score, Toast.LENGTH_SHORT).show();
+            }else{
+                v.setBackgroundColor(Color.parseColor("#FF6B6B"));
+                Toast.makeText(this,"Incorrect!", Toast.LENGTH_SHORT).show();
             }
 
             attemptedToday = true;
             disableOptions();
-            saveAttemptToDB(dayOfMonth, selected == correctAnswers[questionIndex]);
-            updateProgressFromDB();
+            updateProgressDisplay();
         };
 
         optionA.setOnClickListener(listener);
         optionB.setOnClickListener(listener);
         optionC.setOnClickListener(listener);
+
+        // ===== Bottom Navigation Clicks =====
+        btnHome.setOnClickListener(v -> Toast.makeText(this,"Already Home",Toast.LENGTH_SHORT).show());
+        btnWorkoutIcon.setOnClickListener(v -> startActivity(new Intent(this, WorkoutActivity.class).putExtra("USER_ID", userId)));
+        btnProgress.setOnClickListener(v -> startActivity(new Intent(this, ProgressActivity.class).putExtra("USER_ID", userId)));
+        btnProfile.setOnClickListener(v -> Toast.makeText(this,"Profile coming soon!",Toast.LENGTH_SHORT).show());
     }
 
-    private void disableOptions() {
+    private void disableOptions(){
         optionA.setEnabled(false);
         optionB.setEnabled(false);
         optionC.setEnabled(false);
     }
 
-    private boolean checkIfAttemptedFromDB(int day) {
-        // TODO: fetch from DB
-        return false;
-    }
-
-    private void saveAttemptToDB(int day, boolean correct) {
-        // TODO: save attempt
-    }
-
-    private void updateProgressFromDB() {
-        // TODO: fetch correct/incorrect count and accuracy
+    private void updateProgressDisplay(){
+        // Example values, replace with DB fetch if implemented
         tvCorrect.setText("7\nCorrect");
         tvIncorrect.setText("2\nIncorrect");
         tvAccuracy.setText("70%\nAccuracy");

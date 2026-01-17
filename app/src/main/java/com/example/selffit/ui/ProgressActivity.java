@@ -3,6 +3,7 @@ package com.example.selffit.ui;
 import android.content.Intent;
 import android.database.Cursor;
 import android.os.Bundle;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -18,6 +19,7 @@ import com.jjoe64.graphview.series.LineGraphSeries;
 public class ProgressActivity extends AppCompatActivity {
 
     TextView calories, day,bmi;
+    LinearLayout home, btnWorkoutIcon,btnProgress, btnProfile;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -125,6 +127,16 @@ public class ProgressActivity extends AppCompatActivity {
         // ------------------- GRAPH SETTINGS -------------------
         setupWeightGraph(graph);
         setupBmiGraph(bmiGraph);
+        home = findViewById(R.id.btnHome);
+        btnWorkoutIcon = findViewById(R.id.btnWorkoutIcon);
+        btnProgress = findViewById(R.id.btnProgress);
+        btnProfile = findViewById(R.id.btnProfile);
+        // ===== Bottom Navigation Clicks =====
+        home.setOnClickListener(v -> Toast.makeText(this,"Already Home",Toast.LENGTH_SHORT).show());
+        btnWorkoutIcon.setOnClickListener(v -> startActivity(new Intent(this, WorkoutActivity.class).putExtra("USER_ID", userId)));
+        btnProgress.setOnClickListener(v -> startActivity(new Intent(this, ProgressActivity.class).putExtra("USER_ID", userId)));
+        btnProfile.setOnClickListener(v -> Toast.makeText(this,"Profile coming soon!",Toast.LENGTH_SHORT).show());
+
     }
 
     private void updateBMI(String record) {

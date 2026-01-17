@@ -1,5 +1,6 @@
 package com.example.selffit.ui;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.EditText;
@@ -11,6 +12,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.selffit.R;
 import com.example.selffit.handler.DbHandler;
+import com.google.android.material.card.MaterialCardView;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -21,14 +23,35 @@ public class BMIActivity extends AppCompatActivity {
     private int userId;
     private DbHandler db;
     private String bmiRecord,weightRecord; // comma separated BMI values
+    private LinearLayout home, btnWorkoutIcon,btnProgress, btnProfile;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.bmi_check);
+        home = findViewById(R.id.btnHome);
+        btnWorkoutIcon = findViewById(R.id.btnWorkoutIcon);
+        btnProgress = findViewById(R.id.btnProgress);
+        btnProfile = findViewById(R.id.btnProfile);
+        home.setOnClickListener(v -> Toast.makeText(this, "Already on Home", Toast.LENGTH_SHORT).show());
 
+        btnWorkoutIcon.setOnClickListener(v -> {
+            Intent i = new Intent(this, WorkoutActivity.class);
+            i.putExtra("USER_ID", userId);
+            startActivity(i);
+        });
+
+        btnProgress.setOnClickListener(v -> {
+            Intent i = new Intent(this, ProgressActivity.class);
+            i.putExtra("USER_ID", userId);
+            startActivity(i);
+        });
+
+        btnProfile.setOnClickListener(v -> {
+            Toast.makeText(this, "Profile coming soon!", Toast.LENGTH_SHORT).show();
+        });
         // -------------------- BIND VIEWS --------------------
-        LinearLayout btnCheck = findViewById(R.id.btnChecker);
+        MaterialCardView btnCheck = findViewById(R.id.btnChecker);
         etWeight = findViewById(R.id.etWeight);
         etFeet = findViewById(R.id.etFeet);
 
@@ -64,7 +87,7 @@ public class BMIActivity extends AppCompatActivity {
                 }
 
                 if (feetStr.isEmpty()) {
-                    feetStr = "0";
+                    etFeet.setError("Enter valid height");
                 }
 
                 double weightKg = Double.parseDouble(weightStr);

@@ -5,7 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#121212">
+    android:background="@drawable/dietbg">
 
     <!-- SCROLLABLE CONTENT -->
     <ScrollView
@@ -14,7 +14,7 @@
         android:layout_height="0dp"
         android:fillViewport="true"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/bottomBar"
+        app:layout_constraintBottom_toTopOf="@id/bottomNav"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
@@ -23,6 +23,16 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:padding="16dp">
+
+            <TextView
+                android:id="@+id/textView2"
+                android:layout_width="match_parent"
+                android:layout_height="88dp"
+                android:gravity="center_vertical"
+                android:text="DIET PLANS"
+                android:textColor="#371C1C"
+                android:textSize="30dp"
+                android:textStyle="bold" />
 
             <!-- HIGH PROTEIN DIET -->
             <FrameLayout
@@ -129,65 +139,113 @@
                 </LinearLayout>
             </FrameLayout>
 
+
+
         </LinearLayout>
     </ScrollView>
 
-    <!-- FIXED BOTTOM BAR -->
+    <!-- Bottom Navigation -->
     <LinearLayout
-        android:id="@+id/bottomBar"
+        android:id="@+id/bottomNav"
         android:layout_width="0dp"
-        android:layout_height="80dp"
-        android:background="#151515"
-        android:gravity="center"
+        android:layout_height="60dp"
         android:orientation="horizontal"
+        android:background="#1E1E1E"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
-        <ImageButton
+        <!-- Home -->
+        <LinearLayout
             android:id="@+id/btnHome"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_margin="8dp"
-            android:background="@drawable/bg_card_button"
-            android:scaleType="centerInside"
-            android:src="@drawable/house" />
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:clickable="true"
+            android:focusable="true">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="🏠"
+                android:textSize="24sp" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Home"
+                android:textColor="#4CAF50"
+                android:textSize="11sp" />
+        </LinearLayout>
 
-        <ImageButton
+        <!-- Workout -->
+        <LinearLayout
             android:id="@+id/btnWorkoutIcon"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_margin="8dp"
-            android:background="@drawable/bg_card_button"
-            android:scaleType="centerInside"
-            android:src="@drawable/logo" />
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:clickable="true"
+            android:focusable="true">
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="30dp"
+                android:scaleType="centerCrop"/>
+            <!--                android:src="@drawable/dailyworkout" />-->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Workout"
+                android:textColor="#888888"
+                android:textSize="11sp" />
+        </LinearLayout>
 
-        <ImageButton
-            android:id="@+id/btnNutrient"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_margin="8dp"
-            android:background="@drawable/nutrition_plan"
-            android:scaleType="centerInside"
-            android:src="@drawable/user" />
-
-        <ImageButton
+        <!-- Progress -->
+        <LinearLayout
             android:id="@+id/btnProgress"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_margin="8dp"
-            android:background="@drawable/bg_card_button"
-            android:scaleType="centerInside"
-            android:src="@drawable/barchart" />
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:clickable="true"
+            android:focusable="true">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="📊"
+                android:textSize="24sp" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Progress"
+                android:textColor="#888888"
+                android:textSize="11sp" />
+        </LinearLayout>
 
-        <ImageButton
+        <!-- Profile -->
+        <LinearLayout
             android:id="@+id/btnProfile"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_margin="8dp"
-            android:background="@drawable/bg_card_button"
-            android:scaleType="centerInside"
-            android:src="@drawable/user" />
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:clickable="true"
+            android:focusable="true">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="👤"
+                android:textSize="24sp" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Profile"
+                android:textColor="#888888"
+                android:textSize="11sp" />
+        </LinearLayout>
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

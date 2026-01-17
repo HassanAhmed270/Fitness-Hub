@@ -1,9 +1,12 @@
 package com.example.selffit.ui;
 
+import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -15,22 +18,48 @@ public class MotivationActivity extends AppCompatActivity {
 
     TextView dailyMotivation;
 
+    private LinearLayout home, btnWorkoutIcon,btnProgress, btnProfile;
+    private int userId;
+
     // 7 Daily Quotes
     String[] quotes = {
-            "💧 Drink water before, during, and after workouts.",
-            "🏃 Consistency beats intensity. Stay active daily.",
-            "🥗 Eat clean today to feel strong tomorrow.",
-            "🛌 Proper sleep is as important as exercise.",
-            "🔥 Push yourself, but respect your limits.",
-            "⏱ Short workouts done daily are better than none.",
-            "💪 Progress takes time. Don’t quit."
+            "💧\n\"Drink water before, during, and after workouts.\"",
+            "🏃\n\"Consistency beats intensity. Stay active daily.\"",
+            "🥗\n\"Eat clean today to feel strong tomorrow.\"",
+            "🛌\n\"Proper sleep is as important as exercise.\"",
+            "🔥\n\"Push yourself, but respect your limits.\"",
+            "⏱\n\"Short workouts done daily are better than none.\"",
+            "💪\n\"Progress takes time. Don’t quit.\""
     };
+
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.motivation);
+        userId = getIntent().getIntExtra("USER_ID", -1);
+        home = findViewById(R.id.btnHome);
+        btnWorkoutIcon = findViewById(R.id.btnWorkoutIcon);
+        btnProgress = findViewById(R.id.btnProgress);
+        btnProfile = findViewById(R.id.btnProfile);
+        home.setOnClickListener(v -> Toast.makeText(this, "Already on Home", Toast.LENGTH_SHORT).show());
 
+        btnWorkoutIcon.setOnClickListener(v -> {
+            Intent i = new Intent(this, WorkoutActivity.class);
+            i.putExtra("USER_ID", userId);
+            startActivity(i);
+        });
+
+        btnProgress.setOnClickListener(v -> {
+            Intent i = new Intent(this, ProgressActivity.class);
+            i.putExtra("USER_ID", userId);
+            startActivity(i);
+        });
+
+        btnProfile.setOnClickListener(v -> {
+            Toast.makeText(this, "Profile coming soon!", Toast.LENGTH_SHORT).show();
+        });
         dailyMotivation = findViewById(R.id.tvDailyTipMsg);
 
         // 🔹 Get today's date
@@ -43,16 +72,5 @@ public class MotivationActivity extends AppCompatActivity {
         // 🔹 Set daily quote
         dailyMotivation.setText(quotes[index]);
 
-
-
-        // Bottom icons color
-        ImageView imageView4 = findViewById(R.id.btnProgress);
-        imageView4.setColorFilter(Color.GREEN);
-
-        ImageView imageView5 = findViewById(R.id.btnProfile);
-        imageView5.setColorFilter(Color.GREEN);
-
-        ImageView imageView6 = findViewById(R.id.btnNutrient);
-        imageView6.setColorFilter(Color.GREEN);
     }
 }

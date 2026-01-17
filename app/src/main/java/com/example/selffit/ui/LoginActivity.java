@@ -13,9 +13,10 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.selffit.R;
 import com.example.selffit.data.User;
 import com.example.selffit.handler.DbHandler;
+import com.google.android.material.button.MaterialButton;
 
 public class LoginActivity extends AppCompatActivity {
-    LinearLayout btnLogin,btnRegister;
+    MaterialButton btnLogin,btnRegister;
     EditText email,password;
     @Override
     protected void onCreate(Bundle savedInstanceState) {

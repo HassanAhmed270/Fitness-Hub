@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
+import android.widget.LinearLayout;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -23,7 +24,7 @@ public class WorkoutActivity extends AppCompatActivity {
     FrameLayout fullBody, biceps, chestShoulder, legs, customPlan;
 
     // Bottom bar buttons
-    ImageButton btnHome, btnWorkoutIcon, btnNutrient, btnProgress, btnProfile;
+    LinearLayout home, btnWorkoutIcon,btnProgress, btnProfile;
     private int userId;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,19 +43,10 @@ public class WorkoutActivity extends AppCompatActivity {
         legs = findViewById(R.id.legs);
         customPlan = findViewById(R.id.customPlan);
 
-        // Bottom bar buttons
-        btnHome = findViewById(R.id.btnHome);
+        home = findViewById(R.id.btnHome);
         btnWorkoutIcon = findViewById(R.id.btnWorkoutIcon);
-        btnNutrient = findViewById(R.id.btnNutrient);
         btnProgress = findViewById(R.id.btnProgress);
         btnProfile = findViewById(R.id.btnProfile);
-
-        // Set color filter for bottom bar icons
-        btnHome.setColorFilter(Color.GREEN);
-        btnWorkoutIcon.setColorFilter(Color.GREEN);
-        btnNutrient.setColorFilter(Color.GREEN);
-        btnProgress.setColorFilter(Color.GREEN);
-        btnProfile.setColorFilter(Color.GREEN);
 
         // --- CLICK LISTENERS FOR WORKOUT CARDS ---
         fullBody.setOnClickListener(v -> openExercises("Full Body",day));
@@ -69,12 +61,23 @@ public class WorkoutActivity extends AppCompatActivity {
                 startActivity(intent);
             }
         });
-        // Optional: Bottom bar clicks
-        btnHome.setOnClickListener(v -> { /* TODO: Home activity intent */ });
-        btnWorkoutIcon.setOnClickListener(v -> { /* Stay in this activity */ });
-        btnNutrient.setOnClickListener(v -> { /* TODO: Open nutrient activity */ });
-        btnProgress.setOnClickListener(v -> { /* TODO: Open progress activity */ });
-        btnProfile.setOnClickListener(v -> { /* TODO: Open profile activity */ });
+        home.setOnClickListener(v -> Toast.makeText(this, "Already on Home", Toast.LENGTH_SHORT).show());
+
+        btnWorkoutIcon.setOnClickListener(v -> {
+            Intent i = new Intent(this, WorkoutActivity.class);
+            i.putExtra("USER_ID", userId);
+            startActivity(i);
+        });
+
+        btnProgress.setOnClickListener(v -> {
+            Intent i = new Intent(this, ProgressActivity.class);
+            i.putExtra("USER_ID", userId);
+            startActivity(i);
+        });
+
+        btnProfile.setOnClickListener(v -> {
+            Toast.makeText(this, "Profile coming soon!", Toast.LENGTH_SHORT).show();
+        });
     }
 
     // Helper function to start GenericListActivity with plan name for DB fetching

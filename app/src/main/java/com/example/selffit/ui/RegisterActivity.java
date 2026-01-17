@@ -13,11 +13,13 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.selffit.R;
 import com.example.selffit.data.User;
 import com.example.selffit.handler.DbHandler;
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.textfield.TextInputEditText;
 
 public class RegisterActivity extends AppCompatActivity {
 
-    LinearLayout register;
-    EditText name , email, password, age, weight;
+    MaterialButton register;
+    TextInputEditText name, email, password, age, weight;
     Spinner goalSpinner;
 
     @Override

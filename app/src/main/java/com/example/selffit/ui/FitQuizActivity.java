@@ -1,13 +1,17 @@
 package com.example.selffit.ui;
 
+import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.selffit.R;
@@ -177,11 +181,46 @@ public class FitQuizActivity extends AppCompatActivity {
         optionC.setOnClickListener(listener);
 
         // ===== Bottom Navigation Clicks =====
-        btnHome.setOnClickListener(v -> Toast.makeText(this,"Already Home",Toast.LENGTH_SHORT).show());
-        btnWorkoutIcon.setOnClickListener(v -> startActivity(new Intent(this, WorkoutActivity.class).putExtra("USER_ID", userId)));
-        btnProgress.setOnClickListener(v -> startActivity(new Intent(this, ProgressActivity.class).putExtra("USER_ID", userId)));
-        btnProfile.setOnClickListener(v -> Toast.makeText(this,"Profile coming soon!",Toast.LENGTH_SHORT).show());
-    }
+        btnHome.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent i = new Intent(FitQuizActivity.this, DashboardActivity.class);
+                i.putExtra("USER_ID", userId);
+                startActivity(i);
+            }
+        });
+        btnWorkoutIcon.setOnClickListener(v -> {
+            Intent i = new Intent(this, WorkoutActivity.class);
+            i.putExtra("USER_ID", userId);
+            startActivity(i);
+        });
+
+        btnProgress.setOnClickListener(v -> {
+            Intent i = new Intent(this, ProgressActivity.class);
+            i.putExtra("USER_ID", userId);
+            startActivity(i);
+        });
+
+        btnProfile.setOnClickListener(v -> {
+            new AlertDialog.Builder(this)
+                    .setTitle("Logout")
+                    .setMessage("Log out from the app?")
+                    .setPositiveButton("Yes", new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            // Clear any simple preferences
+                            SharedPreferences preferences = getSharedPreferences("AppPrefs", MODE_PRIVATE);
+                            preferences.edit().clear().apply();
+
+                            // Go to login and clear back stack
+                            Intent intent = new Intent(FitQuizActivity.this, LoginActivity.class);
+                            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                            startActivity(intent);
+                            finish();
+                        }
+                    })
+                    .setNegativeButton("No", null)
+                    .show(); }); }
 
     private void disableOptions(){
         optionA.setEnabled(false);

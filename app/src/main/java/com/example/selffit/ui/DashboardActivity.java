@@ -1,6 +1,8 @@
 package com.example.selffit.ui;
 
+import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -12,6 +14,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.selffit.R;
@@ -135,8 +138,25 @@ public class DashboardActivity extends AppCompatActivity {
         });
 
         btnProfile.setOnClickListener(v -> {
-            Toast.makeText(this, "Profile coming soon!", Toast.LENGTH_SHORT).show();
-        });
+            new AlertDialog.Builder(this)
+                    .setTitle("Logout")
+                    .setMessage("Log out from the app?")
+                    .setPositiveButton("Yes", new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            // Clear any simple preferences
+                            SharedPreferences preferences = getSharedPreferences("AppPrefs", MODE_PRIVATE);
+                            preferences.edit().clear().apply();
+
+                            // Go to login and clear back stack
+                            Intent intent = new Intent(DashboardActivity.this, LoginActivity.class);
+                            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                            startActivity(intent);
+                            finish();
+                        }
+                    })
+                    .setNegativeButton("No", null)
+                    .show(); });
 
 
         // Disable buttons until DB is ready

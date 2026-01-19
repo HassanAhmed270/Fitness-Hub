@@ -34,40 +34,40 @@ public class InsertionExercise {
     // Hardcoded workout plans with day-wise exercises
     public static Map<String, String>[] workoutPlans = new Map[]{
             new LinkedHashMap<String, String>() {{
-                put("Day1", "pushup,pullup,chinups");
-                put("Day2", "plank,burpees,squats");
-                put("Day3", "No Exercise for Today Rest Today");
-                put("Day4", "plank,burpees,squats");
-                put("Day5", "lunges,calf raises");
+                put("Day1", "Pushups,Squats,Burpees,Plank,Lunges,Pullups,Chinups");
+                put("Day2", "Squats,Burpees,Lunges,Calf Raises,Pullups,Chinups,Pushups");
+                put("Day3", "Plank,Mountain Climbers,Burpees,Squats,Lunges,Pushups,Pullups");
+                put("Day4", "Chinups,Pullups,Squats,Lunges,Calf Raises,Burpees,Pushups");
+                put("Day5", "No Exercise for Today Rest Today");
                 put("Day6", "No Exercise for Today Rest Today");
-                put("Day7", "plank,burpees,squats");
+                put("Day7", "Pushups,Squats,Plank,Burpees,Lunges,Mountain Climbers,Chinups");
             }},
             new LinkedHashMap<String, String>() {{
-                put("Day1", "squats,lunges,hip thrusts");
-                put("Day2", "calf raises,lunges,squats");
-                put("Day3", "No Exercise for Today Rest Today");
-                put("Day4", "mountain climbers,burpees");
-                put("Day5", "calf raises,lunges,squats");
+                put("Day1", "Squats,Lunges,Hip Thrusts,Calf Raises,Burpees,Plank,Mountain Climbers");
+                put("Day2", "Lunges,Squats,Calf Raises,Hip Thrusts,Burpees,Mountain Climbers,Plank");
+                put("Day3", "Squats,Lunges,Hip Thrusts,Calf Raises,Burpees,Plank,Mountain Climbers");
+                put("Day4", "Lunges,Squats,Calf Raises,Hip Thrusts,Burpees,Mountain Climbers,Plank");
+                put("Day5", "No Exercise for Today Rest Today");
                 put("Day6", "No Exercise for Today Rest Today");
-                put("Day7", "mountain climbers,burpees");
+                put("Day7", "Squats,Lunges,Hip Thrusts,Calf Raises,Burpees,Plank,Mountain Climbers");
             }},
             new LinkedHashMap<String, String>() {{
-                put("Day1", "chinups,pullup,chinups");
-                put("Day2", "pushup,pullup,chinups");
-                put("Day3", "No Exercise for Today Rest Today");
-                put("Day4", "pushup,pullup");
-                put("Day5", "chinups,pullup,chinups");
+                put("Day1", "Chinups,Pullups,Pushups,Squats,Plank,Lunges,Burpees");
+                put("Day2", "Pushups,Pullups,Chinups,Squats,Lunges,Calf Raises,Plank");
+                put("Day3", "Chinups,Pullups,Pushups,Squats,Plank,Lunges,Burpees");
+                put("Day4", "Pushups,Pullups,Squats,Lunges,Calf Raises,Plank,Burpees");
+                put("Day5", "No Exercise for Today Rest Today");
                 put("Day6", "No Exercise for Today Rest Today");
-                put("Day7", "pushup,pullup,chinups");
+                put("Day7", "Chinups,Pullups,Pushups,Squats,Plank,Lunges,Burpees");
             }},
             new LinkedHashMap<String, String>() {{
-                put("Day1", "pushup,benchpress,pushup");
-                put("Day2", "dumbbell fly,pushup,benchpress");
-                put("Day3", "No Exercise for Today Rest Today");
-                put("Day4", "plank,burpees");
-                put("Day5", "dumbbell fly,pushup,benchpress");
-                put("Day6", "plank,burpees");
-                put("Day7", "plank,burpees");
+                put("Day1", "Pushups,Squats,Burpees,Plank,Lunges,Pullups,Chinups");
+                put("Day2", "Squats,Lunges,Pushups,Burpees,Plank,Mountain Climbers,Calf Raises");
+                put("Day3", "Pushups,Squats,Burpees,Plank,Lunges,Pullups,Chinups");
+                put("Day4", "Squats,Lunges,Pushups,Burpees,Plank,Mountain Climbers,Calf Raises");
+                put("Day5", "No Exercise for Today Rest Today");
+                put("Day6", "No Exercise for Today Rest Today");
+                put("Day7", "Pushups,Squats,Burpees,Plank,Lunges,Pullups,Chinups");
             }}
     };
 

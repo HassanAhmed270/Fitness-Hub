@@ -89,6 +89,10 @@ public class InsertionDiet {
 
             try {
                 JSONObject jsonDays = new JSONObject();
+                for (int i = 1; i <= 7; i++) {
+                    jsonDays.put("Day" + i, plan[i]);
+                }
+
                 DietPlan dietPlan = new DietPlan();
                 dietPlan.setPlanName(planName);
                 dietPlan.setDietsPerDay(jsonDays.toString());

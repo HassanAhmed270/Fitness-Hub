@@ -2,7 +2,9 @@ package com.example.selffit.ui;
 
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.PorterDuff;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -20,6 +22,7 @@ public class MotivationActivity extends AppCompatActivity {
 
     private LinearLayout home, btnWorkoutIcon,btnProgress, btnProfile;
     private int userId;
+    private ImageView motivated;
 
     // 7 Daily Quotes
     String[] quotes = {
@@ -38,13 +41,21 @@ public class MotivationActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.motivation);
+        motivated=findViewById(R.id.motivated);
+        motivated.setColorFilter(Color.GREEN, PorterDuff.Mode.SRC_IN);
         userId = getIntent().getIntExtra("USER_ID", -1);
         home = findViewById(R.id.btnHome);
         btnWorkoutIcon = findViewById(R.id.btnWorkoutIcon);
         btnProgress = findViewById(R.id.btnProgress);
         btnProfile = findViewById(R.id.btnProfile);
-        home.setOnClickListener(v -> Toast.makeText(this, "Already on Home", Toast.LENGTH_SHORT).show());
-
+        home.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent i = new Intent(MotivationActivity.this, DashboardActivity.class);
+                i.putExtra("USER_ID", userId);
+                startActivity(i);
+            }
+        });
         btnWorkoutIcon.setOnClickListener(v -> {
             Intent i = new Intent(this, WorkoutActivity.class);
             i.putExtra("USER_ID", userId);

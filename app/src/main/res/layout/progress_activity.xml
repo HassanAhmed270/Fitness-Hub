@@ -22,18 +22,18 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="#000000"
-        android:alpha="0.25" />
+        android:alpha="0.3" />
 
-    <!-- FIXED BOTTOM NAVIGATION -->
+    <!-- Fixed Bottom Navigation Bar (Always at bottom) -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/bottomBar"
         android:layout_width="match_parent"
         android:layout_height="70dp"
         android:layout_alignParentBottom="true"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginBottom="8dp"
         app:cardBackgroundColor="#1A1A1A"
-        app:cardCornerRadius="20dp">
+        app:cardCornerRadius="20dp"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginBottom="8dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -42,7 +42,7 @@
             android:weightSum="4"
             android:gravity="center_vertical">
 
-            <!-- Home -->
+            <!-- Home Button -->
             <LinearLayout
                 android:id="@+id/btnHome"
                 android:layout_width="0dp"
@@ -52,21 +52,25 @@
                 android:orientation="vertical"
                 android:clickable="true"
                 android:focusable="true">
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="🏠"
-                    android:textSize="24sp" />
+
+                <ImageView
+                    android:layout_width="21dp"
+                    android:layout_height="21dp"
+                    android:src="@drawable/house"
+                    android:contentDescription="Home Icon"
+                    android:scaleType="fitCenter" />
+
+
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:text="Home"
-                    android:textColor="#888888"
+                    android:textColor="#FFA500"
                     android:textSize="11sp" />
             </LinearLayout>
 
-            <!-- Workout -->
+            <!-- Workout Button -->
             <LinearLayout
                 android:id="@+id/btnWorkoutIcon"
                 android:layout_width="0dp"
@@ -76,11 +80,13 @@
                 android:orientation="vertical"
                 android:clickable="true"
                 android:focusable="true">
+
                 <ImageView
-                    android:layout_width="62dp"
-                    android:layout_height="38dp"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
                     android:scaleType="centerCrop"
-                    android:src="@drawable/dailyworkout" />
+                    android:src="@drawable/dumbbell" />
+
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -90,7 +96,7 @@
                     android:textSize="11sp" />
             </LinearLayout>
 
-            <!-- Progress -->
+            <!-- Progress Button -->
             <LinearLayout
                 android:id="@+id/btnProgress"
                 android:layout_width="0dp"
@@ -100,11 +106,14 @@
                 android:orientation="vertical"
                 android:clickable="true"
                 android:focusable="true">
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="📊"
-                    android:textSize="24sp" />
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/barchart"
+                    android:contentDescription="My Progess"
+                    android:scaleType="fitCenter" />
+
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -114,7 +123,7 @@
                     android:textSize="11sp" />
             </LinearLayout>
 
-            <!-- Profile -->
+            <!-- Profile Button -->
             <LinearLayout
                 android:id="@+id/btnProfile"
                 android:layout_width="0dp"
@@ -124,16 +133,19 @@
                 android:orientation="vertical"
                 android:clickable="true"
                 android:focusable="true">
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="👤"
-                    android:textSize="24sp" />
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/logout"
+                    android:contentDescription="Logout"
+                    android:scaleType="fitCenter" />
+
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="Profile"
+                    android:text="Logout"
                     android:textColor="#888888"
                     android:textSize="11sp" />
             </LinearLayout>
@@ -141,42 +153,60 @@
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
-    <!-- SCROLLABLE CONTENT ABOVE NAVIGATION -->
+    <!-- SCROLLABLE CONTENT (Above the fixed navigation bar) -->
     <ScrollView
         android:id="@+id/scrollView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_above="@id/bottomBar"
         android:fillViewport="true"
-        android:padding="12dp">
+        android:fitsSystemWindows="true">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:padding="16dp">
 
-            <!-- TOP IMAGE/BANNER -->
-            <FrameLayout
+            <!-- TOP BANNER -->
+            <com.google.android.material.card.MaterialCardView
                 android:id="@+id/topBanner"
                 android:layout_width="match_parent"
-                android:layout_height="220dp">
-                <ImageView
-                    android:id="@+id/imgProgressBanner"
+                android:layout_height="200dp"
+                android:layout_marginBottom="16dp"
+                app:cardBackgroundColor="#80222225"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="2dp">
+
+                <RelativeLayout
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:scaleType="centerCrop"
-                    android:src="@drawable/chest_shoulder" />
-                <TextView
-                    android:id="@+id/txtProgressTitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="My Progress"
-                    android:textColor="#FFFFFF"
-                    android:textSize="24sp"
-                    android:textStyle="bold"
-                    android:layout_gravity="bottom|start"
-                    android:padding="16dp" />
-            </FrameLayout>
+                    android:layout_height="match_parent">
+
+                    <ImageView
+                        android:id="@+id/imgProgressBanner"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/chest_shoulder" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="#80000000" />
+
+                    <TextView
+                        android:id="@+id/txtProgressTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="My Progress"
+                        android:textColor="#FFFFFF"
+                        android:textSize="24sp"
+                        android:textStyle="bold"
+                        android:layout_alignParentBottom="true"
+                        android:layout_alignParentStart="true"
+                        android:padding="20dp" />
+                </RelativeLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <!-- STATS ROW (Calories, Days, BMI) -->
             <LinearLayout
@@ -185,169 +215,221 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:weightSum="3"
-                android:padding="12dp">
+                android:layout_marginBottom="16dp">
 
                 <!-- Calories Card -->
-                <LinearLayout
+                <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardCalories"
                     android:layout_width="0dp"
-                    android:layout_height="130dp"
+                    android:layout_height="140dp"
                     android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:layout_margin="6dp"
-                    android:background="@drawable/crystal_black_bg">
-                    <ImageView
-                        android:id="@+id/iconCalories"
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:src="@drawable/calories_burner"/>
-                    <TextView
-                        android:id="@+id/labelCalories"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Calories"
-                        android:textColor="#B0B0B0"
-                        android:textSize="13sp"/>
-                    <TextView
-                        android:id="@+id/caloriesToday"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="847"
-                        android:textColor="#00FF7F"
-                        android:textSize="18sp"
-                        android:textStyle="bold"/>
-                </LinearLayout>
+                    android:layout_margin="8dp"
+                    app:cardBackgroundColor="#80222225"
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="2dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:orientation="vertical"
+                        android:gravity="center"
+                        android:padding="16dp">
+
+                        <ImageView
+                            android:id="@+id/iconCalories"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:src="@drawable/calories_burner" />
+
+                        <TextView
+                            android:id="@+id/labelCalories"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:text="Calories"
+                            android:textColor="#CCCCCC"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:id="@+id/caloriesToday"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="847"
+                            android:textColor="#4CAF50"
+                            android:textSize="22sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
 
                 <!-- Days Card -->
-                <LinearLayout
+                <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardDays"
                     android:layout_width="0dp"
-                    android:layout_height="130dp"
+                    android:layout_height="140dp"
                     android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:layout_margin="6dp"
-                    android:background="@drawable/crystal_black_bg">
-                    <ImageView
-                        android:id="@+id/iconDays"
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:src="@drawable/calender"/>
-                    <TextView
-                        android:id="@+id/labelDays"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Days"
-                        android:textColor="#B0B0B0"
-                        android:textSize="13sp"/>
-                    <TextView
-                        android:id="@+id/dayNo"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="24 / 30"
-                        android:textColor="#FF5252"
-                        android:textSize="18sp"
-                        android:textStyle="bold"/>
-                </LinearLayout>
+                    android:layout_margin="8dp"
+                    app:cardBackgroundColor="#80222225"
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="2dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:orientation="vertical"
+                        android:gravity="center"
+                        android:padding="16dp">
+
+                        <ImageView
+                            android:id="@+id/iconDays"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:src="@drawable/calender" />
+
+                        <TextView
+                            android:id="@+id/labelDays"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:text="Days"
+                            android:textColor="#CCCCCC"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:id="@+id/dayNo"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="24 / 30"
+                            android:textColor="#FF5252"
+                            android:textSize="22sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
 
                 <!-- BMI Card -->
-                <LinearLayout
+                <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardBMI"
                     android:layout_width="0dp"
-                    android:layout_height="130dp"
+                    android:layout_height="140dp"
                     android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:layout_margin="6dp"
-                    android:background="@drawable/crystal_black_bg">
-                    <ImageView
-                        android:id="@+id/iconBMI"
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:src="@drawable/bmi"/>
-                    <TextView
-                        android:id="@+id/labelBMI"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="BMI"
-                        android:textColor="#B0B0B0"
-                        android:textSize="13sp"/>
-                    <TextView
-                        android:id="@+id/bmiRecord"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="21.4"
-                        android:textColor="#112EC2"
-                        android:textSize="18sp"
-                        android:textStyle="bold"/>
-                </LinearLayout>
+                    android:layout_margin="8dp"
+                    app:cardBackgroundColor="#80222225"
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="2dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:orientation="vertical"
+                        android:gravity="center"
+                        android:padding="16dp">
+
+                        <ImageView
+                            android:id="@+id/iconBMI"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:src="@drawable/bmi" />
+
+                        <TextView
+                            android:id="@+id/labelBMI"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:text="BMI"
+                            android:textColor="#CCCCCC"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:id="@+id/bmiRecord"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="21.4"
+                            android:textColor="#2196F3"
+                            android:textSize="22sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
 
             <!-- WEIGHT GRAPH -->
-            <LinearLayout
+            <com.google.android.material.card.MaterialCardView
                 android:id="@+id/weightSection"
                 android:layout_width="match_parent"
-                android:layout_height="230dp"
-                android:orientation="vertical"
-                android:background="#1C1C1C"
-                android:padding="12dp"
-                android:layout_margin="12dp">
+                android:layout_height="280dp"
+                android:layout_marginBottom="16dp"
+                app:cardBackgroundColor="#80222225"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="2dp">
 
-                <TextView
-                    android:id="@+id/txtWeightTitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Weight Progress"
-                    android:textColor="#0E24EF"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <RelativeLayout
+                <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent">
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:padding="20dp">
 
-                    <com.jjoe64.graphview.GraphView
-                        android:id="@+id/graph"
+                    <TextView
+                        android:id="@+id/txtWeightTitle"
                         android:layout_width="wrap_content"
-                        android:layout_height="180dp"
-                        android:background="#2E492E"
-                        android:backgroundTint="#A90A1688" />
+                        android:layout_height="wrap_content"
+                        android:text="Weight Progress"
+                        android:textColor="#E0E0E0"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        android:layout_marginBottom="16dp" />
 
-                </RelativeLayout>
-            </LinearLayout>
+                    <RelativeLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent">
+
+                        <com.jjoe64.graphview.GraphView
+                            android:id="@+id/graph"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="#1E1E1E" />
+                    </RelativeLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <!-- BMI GRAPH -->
-            <LinearLayout
+            <com.google.android.material.card.MaterialCardView
                 android:id="@+id/bmiSection"
                 android:layout_width="match_parent"
-                android:layout_height="230dp"
-                android:orientation="vertical"
-                android:background="#1C1C1C"
-                android:padding="12dp"
-                android:layout_margin="12dp">
+                android:layout_height="280dp"
+                android:layout_marginBottom="16dp"
+                app:cardBackgroundColor="#80222225"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="2dp">
 
-                <TextView
-                    android:id="@+id/txtBmiGraphTitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="BMI Trend (Last 7 Days)"
-                    android:textColor="#620AB8"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <RelativeLayout
+                <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent">
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:padding="20dp">
 
-                    <com.jjoe64.graphview.GraphView
-                        android:id="@+id/bmiGraph"
+                    <TextView
+                        android:id="@+id/txtBmiGraphTitle"
                         android:layout_width="wrap_content"
-                        android:layout_height="180dp"
-                        android:background="#2E492E"
-                        android:backgroundTint="#9C3E056D" />
-                </RelativeLayout>
-            </LinearLayout>
+                        android:layout_height="wrap_content"
+                        android:text="BMI Trend (Last 7 Days)"
+                        android:textColor="#E0E0E0"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        android:layout_marginBottom="16dp" />
+
+                    <RelativeLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent">
+
+                        <com.jjoe64.graphview.GraphView
+                            android:id="@+id/bmiGraph"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="#1E1E1E" />
+                    </RelativeLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
         </LinearLayout>
     </ScrollView>

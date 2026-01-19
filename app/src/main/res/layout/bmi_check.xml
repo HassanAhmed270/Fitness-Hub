@@ -25,6 +25,7 @@
         android:alpha="0.3" />
 
     <!-- Fixed Bottom Navigation Bar (Always at bottom) -->
+    <!-- Fixed Bottom Navigation Bar (Always at bottom) -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/bottomBar"
         android:layout_width="match_parent"
@@ -53,18 +54,20 @@
                 android:clickable="true"
                 android:focusable="true">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="🏠"
-                    android:textSize="24sp" />
+                <ImageView
+                    android:layout_width="21dp"
+                    android:layout_height="21dp"
+                    android:src="@drawable/house"
+                    android:contentDescription="Home Icon"
+                    android:scaleType="fitCenter" />
+
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:text="Home"
-                    android:textColor="#888888"
+                    android:textColor="#FFA500"
                     android:textSize="11sp" />
             </LinearLayout>
 
@@ -80,10 +83,10 @@
                 android:focusable="true">
 
                 <ImageView
-                    android:layout_width="62dp"
-                    android:layout_height="38dp"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
                     android:scaleType="centerCrop"
-                    android:src="@drawable/dailyworkout" />
+                    android:src="@drawable/dumbbell" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -105,11 +108,12 @@
                 android:clickable="true"
                 android:focusable="true">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="📊"
-                    android:textSize="24sp" />
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/barchart"
+                    android:contentDescription="My Progess"
+                    android:scaleType="fitCenter" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -131,17 +135,18 @@
                 android:clickable="true"
                 android:focusable="true">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="👤"
-                    android:textSize="24sp" />
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/logout"
+                    android:contentDescription="Logout"
+                    android:scaleType="fitCenter" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="Profile"
+                    android:text="Logout"
                     android:textColor="#888888"
                     android:textSize="11sp" />
             </LinearLayout>

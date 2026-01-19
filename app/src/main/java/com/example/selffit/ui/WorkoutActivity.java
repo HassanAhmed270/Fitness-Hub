@@ -61,8 +61,14 @@ public class WorkoutActivity extends AppCompatActivity {
                 startActivity(intent);
             }
         });
-        home.setOnClickListener(v -> Toast.makeText(this, "Already on Home", Toast.LENGTH_SHORT).show());
-
+        home.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent i = new Intent(WorkoutActivity.this, DashboardActivity.class);
+                i.putExtra("USER_ID", userId);
+                startActivity(i);
+            }
+        });
         btnWorkoutIcon.setOnClickListener(v -> {
             Intent i = new Intent(this, WorkoutActivity.class);
             i.putExtra("USER_ID", userId);

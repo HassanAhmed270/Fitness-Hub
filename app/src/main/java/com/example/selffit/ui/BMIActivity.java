@@ -1,6 +1,8 @@
 package com.example.selffit.ui;
 
+import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.EditText;
@@ -8,6 +10,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.selffit.R;
@@ -33,7 +36,14 @@ public class BMIActivity extends AppCompatActivity {
         btnWorkoutIcon = findViewById(R.id.btnWorkoutIcon);
         btnProgress = findViewById(R.id.btnProgress);
         btnProfile = findViewById(R.id.btnProfile);
-        home.setOnClickListener(v -> Toast.makeText(this, "Already on Home", Toast.LENGTH_SHORT).show());
+        home.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent i = new Intent(BMIActivity.this, DashboardActivity.class);
+                i.putExtra("USER_ID", userId);
+                startActivity(i);
+            }
+        });
 
         btnWorkoutIcon.setOnClickListener(v -> {
             Intent i = new Intent(this, WorkoutActivity.class);
@@ -48,7 +58,26 @@ public class BMIActivity extends AppCompatActivity {
         });
 
         btnProfile.setOnClickListener(v -> {
-            Toast.makeText(this, "Profile coming soon!", Toast.LENGTH_SHORT).show();
+            // Simple confirmation
+            new AlertDialog.Builder(this)
+                    .setTitle("Logout")
+                    .setMessage("Log out from the app?")
+                    .setPositiveButton("Yes", new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            // Clear any simple preferences
+                            SharedPreferences preferences = getSharedPreferences("AppPrefs", MODE_PRIVATE);
+                            preferences.edit().clear().apply();
+
+                            // Go to login and clear back stack
+                            Intent intent = new Intent(BMIActivity.this, LoginActivity.class);
+                            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                            startActivity(intent);
+                            finish();
+                        }
+                    })
+                    .setNegativeButton("No", null)
+                    .show();
         });
         // -------------------- BIND VIEWS --------------------
         MaterialCardView btnCheck = findViewById(R.id.btnChecker);

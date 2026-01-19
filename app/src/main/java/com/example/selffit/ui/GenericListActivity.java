@@ -15,7 +15,6 @@ import com.example.selffit.data.DisplayItem;
 import com.example.selffit.data.Diet;
 import com.example.selffit.data.Exercise;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class GenericListActivity extends AppCompatActivity {
@@ -31,9 +30,10 @@ public class GenericListActivity extends AppCompatActivity {
 
         container = findViewById(R.id.exerciseContainer);
 
+        /* ===================== INTENT DATA ===================== */
         String type = getIntent().getStringExtra("TYPE");
         String planName = getIntent().getStringExtra("PLAN_NAME");
-        int day=getIntent().getIntExtra("DAY",1);
+        int day = getIntent().getIntExtra("DAY", 1);
         userId = getIntent().getIntExtra("USER_ID", -1);
 
         if (userId == -1) {
@@ -42,68 +42,92 @@ public class GenericListActivity extends AppCompatActivity {
             return;
         }
 
-        /* ===================== EXERCISE (UNCHANGED) ===================== */
-        if ("EXERCISE".equals(type)) {
-
-            if (planName != null) {
-                int dayNumber = ((day- 1) % 7) + 1;
-
-                List<Exercise> dbList =
-                        Exercise.getExerciseListForDay(this, planName, dayNumber);
-
-                if (!dbList.isEmpty()) {
-                    items = dbList.toArray(new DisplayItem[0]);
-                } else {
-                    Toast.makeText(
-                            this,
-                            "No exercises found for this plan/day! Day: " + dayNumber,
-                            Toast.LENGTH_SHORT
-                    ).show();
-                }
-            }
-        }
-
-        /* ===================== DIET (MEALS → DIETS) ===================== */
-        else if ("DIET".equals(type)) {
-
-            if (planName != null) {
-
-                String selectedMeal = getIntent().getStringExtra("MEAL");
-                /* -------- STEP 1: SHOW MEALS -------- */
-                if (selectedMeal == null) {
-                    List<Diet> mealList = new ArrayList<>();
-                    // Meals list (Display only)
-                    mealList.add(new Diet("Breakfast", ""));
-                    mealList.add(new Diet("Lunch", ""));
-                    mealList.add(new Diet("Dinner", ""));
-                    mealList.add(new Diet("Snacks", ""));
-                    items = mealList.toArray(new DisplayItem[0]);
-                }
-
-                /* -------- STEP 2: SHOW DIET ITEMS -------- */
-                else {
-                    List<Diet> dbList = Diet.getDietList(this, planName);
-
-                    if (!dbList.isEmpty()) {
-                        items = dbList.toArray(new DisplayItem[0]);
-                    } else {
-                        Toast.makeText(this, "No diets found for this plan!", Toast.LENGTH_SHORT).show();
-                    }
-                }
-            }
-        }
-
-        /* ===================== SAFETY ===================== */
-        if (items == null || items.length == 0) {
-            Toast.makeText(this, "No items to display!", Toast.LENGTH_SHORT).show();
+        if (type == null) {
+            Toast.makeText(this, "Invalid list type!", Toast.LENGTH_SHORT).show();
+            finish();
             return;
         }
 
-        loadItems();
+        /* ===================== EXERCISE ===================== */
+        if ("EXERCISE".equals(type)) {
+
+            if (planName == null) {
+                Toast.makeText(this, "Workout plan not found!", Toast.LENGTH_SHORT).show();
+                finish();
+                return;
+            }
+
+            // Fetch exercises for given plan & day
+            List<Exercise> dbList =
+                    Exercise.getExerciseListForDay(this, planName, day);
+
+            if (dbList == null || dbList.isEmpty()) {
+                Toast.makeText(
+                        this,
+                        "No exercises found for Day " + day,
+                        Toast.LENGTH_SHORT
+                ).show();
+                finish();
+                return;
+            }
+
+            /* ===== REST DAY CHECK (DB BASED – SINGLE SOURCE OF TRUTH) ===== */
+            Exercise firstExercise = dbList.get(0);
+            if (firstExercise.getName() != null &&
+                    firstExercise.getName().toLowerCase().contains("no exercise")) {
+
+                Toast.makeText(
+                        this,
+                        "Day " + day + " is a Rest Day 💪",
+                        Toast.LENGTH_LONG
+                ).show();
+                finish();
+                return;
+            }
+
+            items = dbList.toArray(new DisplayItem[0]);
+        }
+
+        /* ===================== DIET ===================== */
+        else if ("DIET".equals(type)) {
+
+            if (planName == null) {
+                Toast.makeText(this, "Diet plan not found!", Toast.LENGTH_SHORT).show();
+                finish();
+                return;
+            }
+
+            List<Diet> dbList = Diet.getDietList(this, planName,day);
+
+            if (dbList == null || dbList.isEmpty()) {
+                Toast.makeText(this, "No diet found for this plan!", Toast.LENGTH_SHORT).show();
+                finish();
+                return;
+            }
+
+            items = dbList.toArray(new DisplayItem[0]);
+        }
+
+        else {
+            Toast.makeText(this, "Unsupported type!", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
+
+        /* ===================== FINAL SAFETY ===================== */
+        if (items == null || items.length == 0) {
+            Toast.makeText(this, "No items to display!", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
+
+        loadItems(type, planName);
     }
 
     /* ===================== LOAD ITEMS ===================== */
-    private void loadItems() {
+    private void loadItems(String type, String planName) {
+
+        container.removeAllViews();
 
         for (DisplayItem item : items) {
 
@@ -116,8 +140,8 @@ public class GenericListActivity extends AppCompatActivity {
             title.setText(item.getTitle());
             subtitle.setText(item.getSubtitle());
 
-            /* ===================== EXERCISE CLICK ===================== */
-            if ("EXERCISE".equals(getIntent().getStringExtra("TYPE"))) {
+            /* ===================== CLICK HANDLING ===================== */
+            if ("EXERCISE".equals(type)) {
 
                 view.setOnClickListener(v -> {
 
@@ -127,36 +151,11 @@ public class GenericListActivity extends AppCompatActivity {
                     intent.putExtra("TITLE", item.getTitle());
                     intent.putExtra("SUBTITLE", item.getSubtitle());
                     intent.putExtra("USER_ID", userId);
-
-                    String planName = getIntent().getStringExtra("PLAN_NAME");
-                    if (planName != null) {
-                        intent.putExtra("PLAN_NAME", planName);
-                    }
+                    intent.putExtra("PLAN_NAME", planName);
 
                     startActivity(intent);
                 });
-            }
 
-            /* ===================== DIET MEAL CLICK ===================== */
-            else if ("DIET".equals(getIntent().getStringExtra("TYPE"))
-                    && getIntent().getStringExtra("MEAL") == null) {
-
-                // Clicking MEAL → reopen SAME activity
-                view.setOnClickListener(v -> {
-
-                    Intent intent =
-                            new Intent(this, GenericListActivity.class);
-
-                    intent.putExtra("TYPE", "DIET");
-                    intent.putExtra("PLAN_NAME",
-                            getIntent().getStringExtra("PLAN_NAME"));
-                    intent.putExtra("DAY",
-                            getIntent().getIntExtra("DAY", 1));
-                    intent.putExtra("USER_ID", userId);
-                    intent.putExtra("MEAL", item.getTitle());
-
-                    startActivity(intent);
-                });
             } else {
                 view.setOnClickListener(null);
             }
@@ -165,4 +164,3 @@ public class GenericListActivity extends AppCompatActivity {
         }
     }
 }
-

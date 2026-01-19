@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -9,47 +9,46 @@
     <!-- Full Screen Background Image -->
     <ImageView
         android:id="@+id/backgroundImage"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
         android:scaleType="centerCrop"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:srcCompat="@drawable/background" />
+        android:src="@drawable/background"
+        android:alpha="0.8"
+        android:contentDescription="App background" />
 
     <!-- Dark overlay for better readability -->
     <View
         android:id="@+id/darkOverlay"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:background="#0E0F10"
-        android:alpha="0.6"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#000000"
+        android:alpha="0.6" />
 
     <!-- Logo -->
+    <ImageView
+        android:id="@+id/imageView"
+        android:layout_width="281dp"
+        android:layout_height="188dp"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="40dp"
+        android:src="@drawable/logo_main" />
 
     <!-- Login Card -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/loginCard"
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="24dp"
-        android:layout_marginEnd="24dp"
+        android:layout_marginHorizontal="24dp"
+        android:layout_below="@id/imageView"
+        android:layout_marginTop="16dp"
         android:layout_marginBottom="24dp"
         app:cardBackgroundColor="#80222225"
         app:cardCornerRadius="20dp"
-        app:cardElevation="16dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
+        app:cardElevation="8dp">
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="461dp"
+            android:layout_height="wrap_content"
             android:orientation="vertical"
             android:padding="24dp">
 
@@ -74,32 +73,30 @@
                 android:layout_marginBottom="16dp"
                 android:hint=" "
                 app:boxBackgroundColor="#1E1E1E"
-                app:boxBackgroundMode="outline"
-                app:boxCornerRadiusBottomEnd="12dp"
-                app:boxCornerRadiusBottomStart="12dp"
-                app:boxCornerRadiusTopEnd="12dp"
+                app:boxStrokeColor="#4CAF50"
                 app:boxCornerRadiusTopStart="12dp"
-                app:boxStrokeColor="#2196F3"
-                app:boxStrokeWidth="1dp"
+                app:boxCornerRadiusTopEnd="12dp"
+                app:boxCornerRadiusBottomStart="12dp"
+                app:boxCornerRadiusBottomEnd="12dp"
                 app:endIconMode="clear_text"
-                app:endIconTint="#FFFFFF"
-                app:hintTextColor="#B0B0B0"
+                app:hintTextColor="#E0E0E0"
                 app:startIconDrawable="@android:drawable/ic_dialog_email"
-                app:startIconTint="#2196F3">
+                app:startIconTint="#E0E0E0"
+                app:endIconTint="#E0E0E0">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/emailEditText"
                     android:layout_width="match_parent"
-                    android:layout_height="56dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="56dp"
                     android:gravity="center_vertical|start"
                     android:hint="Enter your email"
                     android:imeOptions="actionNext"
                     android:inputType="textEmailAddress"
                     android:maxLines="1"
-                    android:paddingStart="12dp"
-                    android:paddingEnd="12dp"
+                    android:padding="16dp"
                     android:textColor="#FFFFFF"
-                    android:textColorHint="#888888" />
+                    android:textColorHint="#AAAAAA" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Password Field -->
@@ -111,61 +108,91 @@
                 android:layout_marginBottom="32dp"
                 android:hint=" "
                 app:boxBackgroundColor="#1E1E1E"
-                app:boxBackgroundMode="outline"
-                app:boxCornerRadiusBottomEnd="12dp"
-                app:boxCornerRadiusBottomStart="12dp"
-                app:boxCornerRadiusTopEnd="12dp"
+                app:boxStrokeColor="#4CAF50"
                 app:boxCornerRadiusTopStart="12dp"
-                app:boxStrokeColor="#2196F3"
-                app:boxStrokeWidth="1dp"
+                app:boxCornerRadiusTopEnd="12dp"
+                app:boxCornerRadiusBottomStart="12dp"
+                app:boxCornerRadiusBottomEnd="12dp"
                 app:endIconMode="password_toggle"
-                app:endIconTint="#FFFFFF"
-                app:hintTextColor="#B0B0B0"
+                app:hintTextColor="#E0E0E0"
                 app:startIconDrawable="@android:drawable/ic_lock_idle_lock"
-                app:startIconTint="#2196F3">
+                app:startIconTint="#E0E0E0"
+                app:endIconTint="#E0E0E0">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/passwordEditText"
                     android:layout_width="match_parent"
-                    android:layout_height="56dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="56dp"
                     android:gravity="center_vertical|start"
                     android:hint="Enter your password"
                     android:imeOptions="actionDone"
                     android:inputType="textPassword"
                     android:maxLines="1"
-                    android:paddingStart="12dp"
-                    android:paddingEnd="12dp"
+                    android:padding="16dp"
                     android:textColor="#FFFFFF"
-                    android:textColorHint="#888888" />
+                    android:textColorHint="#AAAAAA" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Login Button -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnLogin"
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/btnLoginCard"
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
+                android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                android:text="Login"
-                android:textAllCaps="false"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                app:backgroundTint="#2196F3"
-                app:cornerRadius="12dp"
-                app:rippleColor="#64B5F6" />
+                app:cardBackgroundColor="#4CAF50"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="4dp"
+                android:clickable="true"
+                android:focusable="true">
+
+                <LinearLayout
+                    android:id="@+id/btnLoginLayout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Login"
+                        android:textColor="#FFFFFF"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <!-- Register Button -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnRegister"
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/btnRegisterCard"
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:text="Register"
-                android:textAllCaps="false"
-                android:textColor="#FFFFFF"
-                android:textSize="16sp"
-                app:backgroundTint="#333333"
-                app:cornerRadius="12dp"
-                app:strokeColor="#2196F3"
-                app:strokeWidth="1dp" />
+                android:layout_height="wrap_content"
+                app:cardBackgroundColor="#1E1E1E"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="2dp"
+                app:strokeColor="#4CAF50"
+                app:strokeWidth="1dp"
+                android:clickable="true"
+                android:focusable="true">
+
+                <LinearLayout
+                    android:id="@+id/btnRegisterLayout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Register"
+                        android:textColor="#FFFFFF"
+                        android:textSize="16sp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <!-- Forgot Password -->
             <TextView
@@ -175,7 +202,7 @@
                 android:layout_gravity="center_horizontal"
                 android:layout_marginTop="24dp"
                 android:text="Forgot Password?"
-                android:textColor="#64B5F6"
+                android:textColor="#4CAF50"
                 android:textSize="14sp"
                 android:textStyle="normal" />
 
@@ -183,16 +210,4 @@
 
     </com.google.android.material.card.MaterialCardView>
 
-    <ImageView
-        android:id="@+id/imageView"
-        android:layout_width="276dp"
-        android:layout_height="110dp"
-        app:layout_constraintBottom_toTopOf="@+id/loginCard"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.496"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/backgroundImage"
-        app:layout_constraintVertical_bias="0.565"
-        app:srcCompat="@drawable/selffit" />
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+</RelativeLayout>

@@ -3,6 +3,7 @@ package com.example.selffit.ui;
 import android.content.Intent;
 import android.database.Cursor;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -132,11 +133,29 @@ public class ProgressActivity extends AppCompatActivity {
         btnProgress = findViewById(R.id.btnProgress);
         btnProfile = findViewById(R.id.btnProfile);
         // ===== Bottom Navigation Clicks =====
-        home.setOnClickListener(v -> Toast.makeText(this,"Already Home",Toast.LENGTH_SHORT).show());
-        btnWorkoutIcon.setOnClickListener(v -> startActivity(new Intent(this, WorkoutActivity.class).putExtra("USER_ID", userId)));
-        btnProgress.setOnClickListener(v -> startActivity(new Intent(this, ProgressActivity.class).putExtra("USER_ID", userId)));
-        btnProfile.setOnClickListener(v -> Toast.makeText(this,"Profile coming soon!",Toast.LENGTH_SHORT).show());
+        home.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent i = new Intent(ProgressActivity.this, DashboardActivity.class);
+                i.putExtra("USER_ID", userId);
+                startActivity(i);
+            }
+        });
+        btnWorkoutIcon.setOnClickListener(v -> {
+            Intent i = new Intent(this, WorkoutActivity.class);
+            i.putExtra("USER_ID", userId);
+            startActivity(i);
+        });
 
+        btnProgress.setOnClickListener(v -> {
+            Intent i = new Intent(this, ProgressActivity.class);
+            i.putExtra("USER_ID", userId);
+            startActivity(i);
+        });
+
+        btnProfile.setOnClickListener(v -> {
+            Toast.makeText(this, "Profile coming soon!", Toast.LENGTH_SHORT).show();
+        });
     }
 
     private void updateBMI(String record) {

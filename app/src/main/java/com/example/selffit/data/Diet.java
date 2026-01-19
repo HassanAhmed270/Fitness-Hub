@@ -1,10 +1,16 @@
 package com.example.selffit.data;
 
+import static androidx.constraintlayout.helper.widget.MotionEffect.TAG;
+
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
+import android.util.Log;
 
 import com.example.selffit.handler.DbHandler;
+
+import org.json.JSONException;
+import org.json.JSONObject;
 
 import java.util.ArrayList;
 
@@ -30,61 +36,71 @@ public class Diet implements DisplayItem {
     }
 
     // --- Static fallback list if DB is empty ---
-    public static Diet[] dietList = {
-            new Diet("breakfast", "oats, eggs, banana"),
-            new Diet("lunch", "grilled chicken, rice, salad"),
-            new Diet("dinner", "fish, vegetables"),
-            new Diet("snacks", "nuts, fruits")
-    };
+//    public static Diet[] dietList = {
+//            new Diet("breakfast", "oats, eggs, banana"),
+//            new Diet("lunch", "grilled chicken, rice, salad"),
+//            new Diet("dinner", "fish, vegetables"),
+//            new Diet("snacks", "nuts, fruits")
+//    };
 
     /**
      * Fetch diets for a given plan from the DB
      * Falls back to hardcoded list if nothing found
      */
-    public static ArrayList<Diet> getDietList(Context context, String planName) {
+    public static ArrayList<Diet> getDietList(Context context, String planName, int day) {
         ArrayList<Diet> dietItems = new ArrayList<>();
         DbHandler db = new DbHandler(context);
         SQLiteDatabase sqdb = db.getReadableDatabase();
+        String dayKey = "Day" + day;
 
-        try {
-            // Step 1: Get comma-separated diet names from diet_plans table
-            String query = "SELECT Diets FROM diet_plans WHERE PlanName = ?";
-            Cursor cursor = sqdb.rawQuery(query, new String[]{planName});
+        String query = "SELECT DietsPerDay FROM diet_plans WHERE PlanName = ?";
+        Cursor cursor = sqdb.rawQuery(query, new String[]{planName});
 
-            if (cursor.moveToFirst()) {
-                String dietsStr = cursor.getString(0); // comma-separated diet names
-                String[] dietsArray = dietsStr.split(",");
+        if (cursor.moveToFirst()) {
+            try {
+                String jsonString = cursor.getString(0);
+                JSONObject jsonObject = new JSONObject(jsonString);
 
-                // Step 2: For each diet name, fetch details from diets table
-                for (String dietName : dietsArray) {
-                    dietName = dietName.trim(); // remove extra spaces
-                    String dietQuery = "SELECT dietName, dietQuantity, calories FROM diets WHERE dietName = ?";
-                    Cursor dietCursor = sqdb.rawQuery(dietQuery, new String[]{dietName});
+                if (jsonObject.has(dayKey)) {
+                    String dayPlan = jsonObject.getString(dayKey);
+                    // dayPlan format: "Breakfast:Oats,Boiled Eggs|Lunch:Grilled Chicken,Brown Rice|..."
 
-                    if (dietCursor.moveToFirst()) {
-                        String name = dietCursor.getString(0);
-                        String quantity = dietCursor.getString(1); // portion/quantity
-                        double calories = dietCursor.getDouble(2);
+                    String[] meals = dayPlan.split("\\|");
 
-                        String desc = quantity + " | " + calories + " cal";
-                        dietItems.add(new Diet(name, desc));
+                    for (String meal : meals) {
+                        String[] mealParts = meal.split(":");
+                        if (mealParts.length == 2) {
+                            String mealName = mealParts[0].trim(); // Breakfast, Lunch, Dinner
+                            String items = mealParts[1].trim();
+
+                            String[] foodItems = items.split(",");
+                            for (String food : foodItems) {
+                                food = food.trim();
+
+                                // Fetch from diets table
+                                Cursor dietCursor = sqdb.rawQuery(
+                                        "SELECT dietName, dietQuantity, calories FROM diets WHERE dietName = ?",
+                                        new String[]{food}
+                                );
+
+                                if (dietCursor.moveToFirst()) {
+                                    String name = dietCursor.getString(0);
+                                    String quantity = dietCursor.getString(1);
+                                    double calories = dietCursor.getDouble(2);
+                                    String desc = quantity + " | " + calories + " cal";
+                                    dietItems.add(new Diet(name, desc));
+                                }
+                                dietCursor.close();
+                            }
+                        }
                     }
-                    dietCursor.close();
                 }
-            }
-
-            cursor.close();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-        // Fallback: if DB returns empty, use static list
-        if (dietItems.isEmpty()) {
-            for (Diet d : Diet.dietList) {
-                dietItems.add(new Diet(d.getTitle(), d.getSubtitle()));
+            } catch (JSONException e) {
+                Log.e(TAG, "Error parsing diet plan JSON", e);
             }
         }
-
+        cursor.close();
         return dietItems;
+
     }
 }

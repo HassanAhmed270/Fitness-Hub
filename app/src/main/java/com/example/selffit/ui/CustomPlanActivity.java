@@ -1,5 +1,7 @@
 package com.example.selffit.ui;
 import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -26,6 +28,7 @@ public class CustomPlanActivity extends AppCompatActivity {
 
     private EditText etGoal, etDays;
     private LinearLayout exercisesContainer;
+    private LinearLayout home, btnWorkoutIcon,btnProgress, btnProfile;
     private Button btnSavePlan,myplan;
     private int userId;
     private String[] exercises = {
@@ -51,15 +54,62 @@ public class CustomPlanActivity extends AppCompatActivity {
         exercisesContainer = findViewById(R.id.exercisesContainer);
         btnSavePlan = findViewById(R.id.btnSavePlan);
         myplan=findViewById(R.id.btnOpen);
+        home = findViewById(R.id.btnHome);
+        btnWorkoutIcon = findViewById(R.id.btnWorkoutIcon);
+        btnProgress = findViewById(R.id.btnProgress);
+        btnProfile = findViewById(R.id.btnProfile);
+        home.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent i = new Intent(CustomPlanActivity.this, DashboardActivity.class);
+                i.putExtra("USER_ID", userId);
+                startActivity(i);
+            }
+        });
 
+        btnWorkoutIcon.setOnClickListener(v -> {
+            Intent i = new Intent(this, WorkoutActivity.class);
+            i.putExtra("USER_ID", userId);
+            startActivity(i);
+        });
+
+        btnProgress.setOnClickListener(v -> {
+            Intent i = new Intent(this, ProgressActivity.class);
+            i.putExtra("USER_ID", userId);
+            startActivity(i);
+        });
+
+        btnProfile.setOnClickListener(v -> {
+            Toast.makeText(this, "Profile coming soon!", Toast.LENGTH_SHORT).show();
+        });
         // Dynamically add checkboxes for exercises
         for (String ex : exercises) {
             CheckBox cb = new CheckBox(this);
             cb.setText(ex);
+
+            // Text color
+            cb.setTextColor(Color.WHITE);
+
+            // Checkmark color
+            cb.setButtonTintList(ColorStateList.valueOf(Color.parseColor("#4CAF50")));
+
+            // Layout parameters
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+            );
+            params.setMargins(0, 8, 0, 8);
+            cb.setLayoutParams(params);
+
+            // Padding
+            cb.setPadding(16, 12, 16, 12);
+
+            // Background (optional)
+            cb.setBackgroundResource(R.drawable.crystal_black_bg);
+
             exercisesContainer.addView(cb);
             exerciseCheckBoxes.add(cb);
         }
-
         btnSavePlan.setOnClickListener(v -> saveCustomPlan());
         myplan.setOnClickListener(new View.OnClickListener() {
             @Override
